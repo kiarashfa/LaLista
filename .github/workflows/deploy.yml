@@ -20,9 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
           cache: npm
       - run: npm ci
       - run: npm test
@@ -43,7 +43,7 @@ jobs:
       - name: Install, build, and upload your site output
         uses: withastro/action@v6
         with:
-          node-version: 24
+          node-version: 26
 
   deploy:
     needs: build

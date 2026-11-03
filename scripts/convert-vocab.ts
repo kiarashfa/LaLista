@@ -10,8 +10,8 @@
  */
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import ExcelJS from 'exceljs';
 import { parseCsvRecords } from './lib/csv.ts';
+import { readWorkbook, type CellValue } from './lib/xlsx.ts';
 import { buildRelatedWords, findExactDuplicates } from '../src/lib/duplicateDetection.ts';
 import type { Gender, PartOfSpeech, Word, WordGroup } from '../src/types/word.ts';
 
@@ -47,8 +47,6 @@ const GENDER_MAP: Record<string, Gender> = {
 
 const CEFR_LEVELS = new Set(['A1', 'A2', 'B1', 'B2']);
 
-type CellValue = ExcelJS.CellValue;
-
 /** Plain text of a cell, flattening rich-text runs. */
 function cellText(value: CellValue): string {
   if (value == null) return '';
@@ -64,7 +62,7 @@ function cellText(value: CellValue): string {
 function cellMarkedText(value: CellValue): string {
   if (value != null && typeof value === 'object' && 'richText' in value) {
     return value.richText
-      .map((run) => (run.font?.bold ? `**${run.text}**` : run.text))
+      .map((run) => (run.bold ? `**${run.text}**` : run.text))
       .join('');
   }
   return cellText(value);
@@ -84,34 +82,35 @@ async function main() {
   const disambiguationNotes = JSON.parse(readFileSync(DISAMBIGUATION_NOTES, 'utf8')) as Record<string, string>;
 
   // --- Workbook ---
-  const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.readFile(WORKBOOK);
+  const sheets = readWorkbook(WORKBOOK);
 
   const words: Word[] = [];
   const groups: WordGroup[] = [];
   const seenIds = new Set<string>();
 
-  for (const sheet of workbook.worksheets) {
+  for (const sheet of sheets) {
     const groupSlugs = new Set<string>();
     let count = 0;
 
-    sheet.eachRow((row, rowNumber) => {
+    sheet.rows.forEach((row) => {
+      const { rowNumber } = row;
+      const cell = (col: number): CellValue => row.cells.get(col) ?? null;
       if (rowNumber === 1) return; // header
       const ctx = `${sheet.name} row ${rowNumber}`;
-      const id = cellText(row.getCell(1).value).trim();
+      const id = cellText(cell(1)).trim();
       if (!id) return; // trailing blank row
 
       if (seenIds.has(id)) fail(ctx, `duplicate id "${id}"`);
       seenIds.add(id);
 
-      const spanish = cellText(row.getCell(2).value).trim();
-      const english = cellText(row.getCell(3).value).trim();
-      const attr = cellText(row.getCell(4).value).trim();
-      const genderRaw = cellText(row.getCell(5).value).trim();
-      const phonetics = cellText(row.getCell(6).value).trim();
-      const note = cellText(row.getCell(7).value).trim();
-      const cefr = cellText(row.getCell(8).value).trim();
-      const example = cellMarkedText(row.getCell(9).value).trim();
+      const spanish = cellText(cell(2)).trim();
+      const english = cellText(cell(3)).trim();
+      const attr = cellText(cell(4)).trim();
+      const genderRaw = cellText(cell(5)).trim();
+      const phonetics = cellText(cell(6)).trim();
+      const note = cellText(cell(7)).trim();
+      const cefr = cellText(cell(8)).trim();
+      const example = cellMarkedText(cell(9)).trim();
 
       if (!spanish) fail(ctx, 'empty Spanish');
       if (!english) fail(ctx, 'empty English');
