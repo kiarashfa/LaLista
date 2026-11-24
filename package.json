@@ -14,7 +14,8 @@
     "data:credits": "tsx scripts/generate-audio-credits.ts",
     "data:validate": "tsx scripts/validate-vocab.ts && tsx scripts/validate-grammar.ts",
     "data:all": "npm run data:convert && npm run data:credits && npm run data:validate",
-    "test": "vitest run"
+    "test": "vitest run",
+    "brand": "node scripts/brand/brand.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.3",
@@ -33,6 +34,7 @@
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
+    "playwright-core": "^1.64.1",
     "tsx": "^4.23.1",
     "vitest": "^5.1.0"
   }

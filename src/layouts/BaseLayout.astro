@@ -19,7 +19,7 @@ interface Props {
 
 const { title, description, section = null, requireProfile = false } = Astro.props;
 
-const ogImage = new URL(withBase('/og-image.png'), Astro.site).href;
+const ogImage = new URL(withBase('/og-image.jpg'), Astro.site).href;
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 
 // First-commit year, from `git log --reverse`. Pinned rather than queried at build time:
@@ -57,7 +57,11 @@ const navItems = [
     <meta property="og:title" content={title} />
     {description && <meta property="og:description" content={description} />}
     <meta property="og:image" content={ogImage} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content="LaLista: Spanish as it is spoken in Spain" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     {description && <meta name="twitter:description" content={description} />}
     <meta name="twitter:image" content={ogImage} />
