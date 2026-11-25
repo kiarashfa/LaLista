@@ -42,7 +42,10 @@ export default function GrammarBrowser({ lessons, children }: Props) {
   const [part, setPart] = useState('all');
   const [topic, setTopic] = useState('all');
   const [level, setLevel] = useState('all');
-  const [sort, setSort] = useState<{ field: SortField; asc: boolean }>({ field: 'number', asc: true });
+  const [sort, setSort] = useState<{ field: SortField; asc: boolean }>({
+    field: 'number',
+    asc: true,
+  });
 
   useEffect(() => {
     const stored = localStorage.getItem(VIEW_KEY);
@@ -79,7 +82,9 @@ export default function GrammarBrowser({ lessons, children }: Props) {
     return rows.sort((a, b) => {
       if (sort.field === 'number') return (a.number - b.number) * dir;
       if (sort.field === 'title') return a.title.localeCompare(b.title) * dir;
-      return ((LEVEL_ORDER[a.level] ?? 9) - (LEVEL_ORDER[b.level] ?? 9)) * dir || a.number - b.number;
+      return (
+        ((LEVEL_ORDER[a.level] ?? 9) - (LEVEL_ORDER[b.level] ?? 9)) * dir || a.number - b.number
+      );
     });
   }, [lessons, query, part, topic, level, sort]);
 
@@ -89,7 +94,9 @@ export default function GrammarBrowser({ lessons, children }: Props) {
   const header = (field: SortField, label: string, extraClass = '') => (
     <button
       type="button"
-      onClick={() => setSort((s) => (s.field === field ? { field, asc: !s.asc } : { field, asc: true }))}
+      onClick={() =>
+        setSort((s) => (s.field === field ? { field, asc: !s.asc } : { field, asc: true }))
+      }
       className={[
         'cursor-pointer text-left text-[0.68rem] font-bold tracking-[0.07em] uppercase',
         sort.field === field ? 'text-grammar' : 'text-ink-faint hover:text-ink',
@@ -129,7 +136,12 @@ export default function GrammarBrowser({ lessons, children }: Props) {
         <div>
           {/* Filters (pill bar) */}
           <div className="mb-4 flex flex-wrap items-center gap-2 sm:flex-nowrap">
-            <select value={part} onChange={(e) => setPart(e.target.value)} className={selectClass} aria-label="Filter by Part">
+            <select
+              value={part}
+              onChange={(e) => setPart(e.target.value)}
+              className={selectClass}
+              aria-label="Filter by Part"
+            >
               <option value="all">Part: all</option>
               {parts.map(([numeral, title]) => (
                 <option key={numeral} value={numeral}>
@@ -137,7 +149,12 @@ export default function GrammarBrowser({ lessons, children }: Props) {
                 </option>
               ))}
             </select>
-            <select value={topic} onChange={(e) => setTopic(e.target.value)} className={selectClass} aria-label="Filter by topic">
+            <select
+              value={topic}
+              onChange={(e) => setTopic(e.target.value)}
+              className={selectClass}
+              aria-label="Filter by topic"
+            >
               <option value="all">Topic: all</option>
               {topics.map((t) => (
                 <option key={t} value={t}>
@@ -145,7 +162,12 @@ export default function GrammarBrowser({ lessons, children }: Props) {
                 </option>
               ))}
             </select>
-            <select value={level} onChange={(e) => setLevel(e.target.value)} className={selectClass} aria-label="Filter by level">
+            <select
+              value={level}
+              onChange={(e) => setLevel(e.target.value)}
+              className={selectClass}
+              aria-label="Filter by level"
+            >
               <option value="all">Level: all</option>
               {['A1', 'A2', 'B1', 'B2', 'C1'].map((lv) => (
                 <option key={lv} value={lv}>
@@ -169,11 +191,14 @@ export default function GrammarBrowser({ lessons, children }: Props) {
           </div>
 
           {filtered.length === 0 ? (
-            <p className="py-10 text-center text-sm text-ink-faint">No chapters match. Loosen a filter or clear the search.</p>
+            <p className="py-10 text-center text-sm text-ink-faint">
+              No chapters match. Loosen a filter or clear the search.
+            </p>
           ) : (
             <div>
               {filtered.map((l, i) => {
-                const showRule = grouped && (i === 0 || filtered[i - 1].partNumeral !== l.partNumeral);
+                const showRule =
+                  grouped && (i === 0 || filtered[i - 1].partNumeral !== l.partNumeral);
                 return (
                   <div key={l.id}>
                     {showRule && (
@@ -189,10 +214,18 @@ export default function GrammarBrowser({ lessons, children }: Props) {
                         {l.number}
                       </span>
                       <span className="min-w-0">
-                        <span className="block truncate font-bold text-ink group-hover:text-grammar">{l.title}</span>
-                        <span className="block truncate text-[0.82rem] text-ink-faint">{l.summary}</span>
+                        <span className="block truncate font-bold text-ink group-hover:text-grammar">
+                          {l.title}
+                        </span>
+                        <span className="block truncate text-[0.82rem] text-ink-faint">
+                          {l.summary}
+                        </span>
                       </span>
-                      <span className={`rounded-pill px-2 py-0.5 text-[0.62rem] font-extrabold ${levelChipClass(l.level)}`}>{l.level}</span>
+                      <span
+                        className={`rounded-pill px-2 py-0.5 text-[0.62rem] font-extrabold ${levelChipClass(l.level)}`}
+                      >
+                        {l.level}
+                      </span>
                     </a>
                   </div>
                 );

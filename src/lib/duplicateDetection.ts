@@ -55,7 +55,8 @@ export function buildRelatedWords(
     if (!set) throw new Error(`related-manual.json references unknown word id "${id}"`);
     for (const other of links) {
       const otherSet = related.get(other);
-      if (!otherSet) throw new Error(`related-manual.json links "${id}" to unknown word id "${other}"`);
+      if (!otherSet)
+        throw new Error(`related-manual.json links "${id}" to unknown word id "${other}"`);
       set.add(other);
       otherSet.add(id);
     }

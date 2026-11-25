@@ -15,12 +15,30 @@
  * progress keeps accumulating safely meanwhile.
  */
 import type { SessionState } from '../../types/progress';
-import { buildSaveFile, parseSaveFile, SAVE_ERROR_MESSAGES, sessionFromSaveFile } from '../storage/saveFile';
-import { applyLoadedSaveFile, getModifiedAt, loadSession, replaceSession, SESSION_CHANGED_EVENT } from '../storage/session';
+import {
+  buildSaveFile,
+  parseSaveFile,
+  SAVE_ERROR_MESSAGES,
+  sessionFromSaveFile,
+} from '../storage/saveFile';
+import {
+  applyLoadedSaveFile,
+  getModifiedAt,
+  loadSession,
+  replaceSession,
+  SESSION_CHANGED_EVENT,
+} from '../storage/session';
 import { saveFileName } from '../../types/profile';
 import { deepEqual, mergeSessions } from './merge';
 import { availableProviders, getProvider } from './providers';
-import { CloudAuthError, CloudCancelledError, type CloudProvider, type ProviderId, type RedirectResult, type RemoteSave } from './types';
+import {
+  CloudAuthError,
+  CloudCancelledError,
+  type CloudProvider,
+  type ProviderId,
+  type RedirectResult,
+  type RemoteSave,
+} from './types';
 
 const LINK_KEY = 'lalista:cloud';
 const BASE_KEY = 'lalista:cloudBase';
@@ -42,7 +60,8 @@ export interface CloudLink {
   lastSyncAt: number;
 }
 
-export type SyncPhase = 'off' | 'synced' | 'pending' | 'syncing' | 'needs-auth' | 'offline' | 'error';
+export type SyncPhase =
+  'off' | 'synced' | 'pending' | 'syncing' | 'needs-auth' | 'offline' | 'error';
 
 export interface SyncStatus {
   phase: SyncPhase;
@@ -108,7 +127,13 @@ function mustGetProvider(id: ProviderId): CloudProvider {
 
 // ---------- Status store ----------
 
-let status: SyncStatus = { phase: 'off', link: null, providerLabel: null, error: null, broughtIn: null };
+let status: SyncStatus = {
+  phase: 'off',
+  link: null,
+  providerLabel: null,
+  error: null,
+  broughtIn: null,
+};
 const listeners = new Set<(s: SyncStatus) => void>();
 
 export function getSyncStatus(): SyncStatus {
@@ -136,7 +161,12 @@ function setStatus(patch: Partial<SyncStatus>): void {
 export function refreshSyncStatus(): void {
   const link = getLink();
   if (!link) return setStatus({ phase: 'off' });
-  if (status.phase === 'syncing' || status.phase === 'needs-auth' || status.phase === 'error' || status.phase === 'offline') {
+  if (
+    status.phase === 'syncing' ||
+    status.phase === 'needs-auth' ||
+    status.phase === 'error' ||
+    status.phase === 'offline'
+  ) {
     return setStatus({});
   }
   setStatus({ phase: isCloudDirty() ? 'pending' : 'synced' });
@@ -181,7 +211,9 @@ async function syncOnce(provider: CloudProvider): Promise<SyncStatus['broughtIn'
     const remote = parseRemote(remoteFile.text);
     result = localDirty ? mergeSessions(getBase(), local, remote) : remote;
     broughtIn = localDirty ? 'merged' : 'pulled';
-    version = deepEqual(result, remote) ? remoteFile.version : (await provider.update(fileId, serialize(result))).version;
+    version = deepEqual(result, remote)
+      ? remoteFile.version
+      : (await provider.update(fileId, serialize(result))).version;
   }
 
   let coveredAt = snapshotAt;
@@ -204,7 +236,8 @@ let lastAttemptAt = 0;
 
 function describeError(e: unknown): Partial<SyncStatus> {
   if (e instanceof CloudAuthError) return { phase: 'needs-auth', error: null };
-  if (e instanceof TypeError || (typeof navigator !== 'undefined' && !navigator.onLine)) return { phase: 'offline', error: null };
+  if (e instanceof TypeError || (typeof navigator !== 'undefined' && !navigator.onLine))
+    return { phase: 'offline', error: null };
   return { phase: 'error', error: e instanceof Error ? e.message : 'Sync failed' };
 }
 
@@ -221,7 +254,10 @@ function runSync(provider: CloudProvider): Promise<boolean> {
       setStatus({ phase: 'syncing', error: null });
       try {
         const broughtIn = await withLock(() => syncOnce(provider));
-        setStatus({ phase: isCloudDirty() ? 'pending' : 'synced', ...(broughtIn ? { broughtIn } : {}) });
+        setStatus({
+          phase: isCloudDirty() ? 'pending' : 'synced',
+          ...(broughtIn ? { broughtIn } : {}),
+        });
         ok = true;
       } catch (e) {
         setStatus(describeError(e));
@@ -246,7 +282,10 @@ export async function syncNow({ interactive = false } = {}): Promise<boolean> {
   if (!link) return false;
   const provider = getProvider(link.provider);
   if (!provider) {
-    setStatus({ phase: 'error', error: "This cloud option isn't available on this version of the site." });
+    setStatus({
+      phase: 'error',
+      error: "This cloud option isn't available on this version of the site.",
+    });
     return false;
   }
   if (!provider.hasToken()) {
@@ -272,7 +311,10 @@ function acceptAccount(provider: CloudProvider, account: string | null): boolean
   if (link.account && account && account.toLowerCase() !== link.account.toLowerCase()) {
     // Syncing with a different account would silently start a second copy there.
     provider.forget();
-    setStatus({ phase: 'error', error: `This profile syncs with ${link.account}. Please sign in with that account.` });
+    setStatus({
+      phase: 'error',
+      error: `This profile syncs with ${link.account}. Please sign in with that account.`,
+    });
     return false;
   }
   if (account && !link.account) writeLink({ ...link, account });
@@ -291,7 +333,9 @@ export async function completeReconnect(account: string | null): Promise<boolean
  * Finish a redirect-style sign-in if this page load is the return trip from
  * one (e.g. Dropbox). Returns what the user had set out to do, or null.
  */
-export async function resumeRedirectConnect(): Promise<(RedirectResult & { providerId: ProviderId }) | null> {
+export async function resumeRedirectConnect(): Promise<
+  (RedirectResult & { providerId: ProviderId }) | null
+> {
   for (const provider of availableProviders()) {
     const result = await provider.completeRedirect?.();
     if (result) return { ...result, providerId: provider.id };
@@ -368,14 +412,25 @@ export async function connectAndList(
 }
 
 /** Load a cloud save onto this device and keep it in sync from now on. Returns the profile name. */
-export async function loadFromCloud(providerId: ProviderId, save: RemoteSave, account: string | null): Promise<string> {
+export async function loadFromCloud(
+  providerId: ProviderId,
+  save: RemoteSave,
+  account: string | null,
+): Promise<string> {
   const provider = mustGetProvider(providerId);
   const remote = await provider.read(save.id);
   const parsed = parseSaveFile(remote.text);
   if (!parsed.ok) throw new Error(SAVE_ERROR_MESSAGES[parsed.error]);
   applyLoadedSaveFile(parsed.file);
   setBase(loadSession());
-  writeLink({ provider: providerId, fileId: save.id, account, version: remote.version, syncedAt: getModifiedAt(), lastSyncAt: Date.now() });
+  writeLink({
+    provider: providerId,
+    fileId: save.id,
+    account,
+    version: remote.version,
+    syncedAt: getModifiedAt(),
+    lastSyncAt: Date.now(),
+  });
   refreshSyncStatus();
   return parsed.file.profile.name;
 }
@@ -401,7 +456,14 @@ export async function linkCurrentProfile(
     const snapshotAt = getModifiedAt();
     const created = await provider.create(local.profile.name, serialize(local));
     setBase(local);
-    writeLink({ provider: providerId, fileId: created.id, account, version: created.version, syncedAt: snapshotAt, lastSyncAt: Date.now() });
+    writeLink({
+      provider: providerId,
+      fileId: created.id,
+      account,
+      version: created.version,
+      syncedAt: snapshotAt,
+      lastSyncAt: Date.now(),
+    });
     refreshSyncStatus();
     return 'created';
   }
@@ -410,10 +472,19 @@ export async function linkCurrentProfile(
   const remote = parseRemote(remoteFile.text);
   // No shared history yet — merge without a base so nothing is dropped.
   const merged = mergeSessions(null, local, remote);
-  const version = deepEqual(merged, remote) ? remoteFile.version : (await provider.update(existing.id, serialize(merged))).version;
+  const version = deepEqual(merged, remote)
+    ? remoteFile.version
+    : (await provider.update(existing.id, serialize(merged))).version;
   const stamp = deepEqual(merged, local) ? getModifiedAt() : replaceSession(merged);
   setBase(merged);
-  writeLink({ provider: providerId, fileId: existing.id, account, version, syncedAt: stamp, lastSyncAt: Date.now() });
+  writeLink({
+    provider: providerId,
+    fileId: existing.id,
+    account,
+    version,
+    syncedAt: stamp,
+    lastSyncAt: Date.now(),
+  });
   refreshSyncStatus();
   return 'merged';
 }

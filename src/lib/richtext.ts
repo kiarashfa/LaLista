@@ -16,10 +16,13 @@ const STRAY_LT = new RegExp(`<(?!\\/?(?:${ALLOWED.join('|')})>)`, 'gi');
 export function sanitizeRichText(html: string): string {
   let out = html.replace(/<!--[\s\S]*?-->/g, '');
   // Normalize every well-formed tag: allowed names → bare tag, rest → gone.
-  out = out.replace(/<\s*(\/?)\s*([a-zA-Z][a-zA-Z0-9]*)((?:"[^"]*"|'[^']*'|[^>])*)>/g, (_m, slash: string, name: string) => {
-    const n = name.toLowerCase();
-    return ALLOWED_SET.has(n) ? `<${slash}${n}>` : '';
-  });
+  out = out.replace(
+    /<\s*(\/?)\s*([a-zA-Z][a-zA-Z0-9]*)((?:"[^"]*"|'[^']*'|[^>])*)>/g,
+    (_m, slash: string, name: string) => {
+      const n = name.toLowerCase();
+      return ALLOWED_SET.has(n) ? `<${slash}${n}>` : '';
+    },
+  );
   // Any remaining '<' can't be one of our bare tags — neutralize it.
   return out.replace(STRAY_LT, '&lt;');
 }
@@ -34,10 +37,17 @@ const LOOKS_RICH = new RegExp(`<(?:${ALLOWED.join('|')})[\\s/>]`, 'i');
  *  text, so anything without our tags is escaped and newline-converted. */
 export function toEditableHtml(value: string): string {
   if (!value) return '';
-  return LOOKS_RICH.test(value) ? sanitizeRichText(value) : escapeHtml(value).replace(/\n/g, '<br>');
+  return LOOKS_RICH.test(value)
+    ? sanitizeRichText(value)
+    : escapeHtml(value).replace(/\n/g, '<br>');
 }
 
 /** True when the HTML holds no visible text (empty editor showing a placeholder). */
 export function isRichEmpty(html: string): boolean {
-  return html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim() === '';
+  return (
+    html
+      .replace(/<[^>]*>/g, '')
+      .replace(/&nbsp;/g, ' ')
+      .trim() === ''
+  );
 }

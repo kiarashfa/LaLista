@@ -18,7 +18,11 @@ const groupRows = groups.map((group, i) => {
     count: group.count,
     url: withBase(`/vocabulary/${group.slug}/`),
     index: i + 1,
-    preview: groupWords.slice(0, 4).map((w) => w.spanish).join(' · ') + ' …',
+    preview:
+      groupWords
+        .slice(0, 4)
+        .map((w) => w.spanish)
+        .join(' · ') + ' …',
     blob: `${group.title} ${groupWords.map((w) => `${w.spanish} ${w.english}`).join(' ')}`.toLowerCase(),
   };
 });
@@ -32,44 +36,62 @@ const groupRows = groups.map((group, i) => {
 >
   <main class="mx-auto w-full max-w-[900px] flex-1 px-6 py-12 sm:px-8">
     <header class="relative mb-10">
-      <span class="font-display pointer-events-none absolute -top-8 -left-2 z-0 text-[9rem] leading-none font-light text-vocab opacity-[0.06] select-none" aria-hidden="true">¿</span>
-      <h1 class="display-friendly relative z-10 m-0 text-4xl font-medium text-ink sm:text-5xl">Vocabulary</h1>
+      <span
+        class="font-display pointer-events-none absolute -top-8 -left-2 z-0 text-[9rem] leading-none font-light text-vocab opacity-[0.06] select-none"
+        aria-hidden="true"
+      >
+        ¿
+      </span>
+      <h1 class="display-friendly relative z-10 m-0 text-4xl font-medium text-ink sm:text-5xl">
+        Vocabulary
+      </h1>
       <p class="relative z-10 mt-4 text-lg leading-relaxed text-ink-soft">
-        {words.length} words across {groups.length} topic groups, every one with real audio. Pick a group to start
-        studying, then use Review for relaxed no-clock practice or Test to race the clock once you're ready.
+        {words.length} words across {groups.length} topic groups, every one with real audio. Pick a
+        group to start studying, then use Review for relaxed no-clock practice or Test to race the
+        clock once you're ready.
       </p>
     </header>
 
     <div class="mb-10 grid gap-4 sm:grid-cols-2">
-      <a href={withBase('/vocabulary/review/')} class="group rounded-lg border border-border bg-surface-raised p-5 no-underline shadow-md transition-shadow hover:shadow-lg">
+      <a
+        href={withBase('/vocabulary/review/')}
+        class="group rounded-lg border border-border bg-surface-raised p-5 no-underline shadow-md transition-shadow hover:shadow-lg"
+      >
         <p class="m-0 text-xs font-bold tracking-widest text-success uppercase">Review</p>
         <p class="m-0 mt-1 text-lg font-bold text-ink group-hover:text-success">Keep it bright</p>
-        <p class="m-0 mt-1 text-sm text-ink-soft">Relaxed reinforcement: mix directions, even listening, or focus a single group.</p>
+        <p class="m-0 mt-1 text-sm text-ink-soft">
+          Relaxed reinforcement: mix directions, even listening, or focus a single group.
+        </p>
       </a>
-      <a href={withBase('/vocabulary/test/')} class="group rounded-lg border border-border bg-surface-raised p-5 no-underline shadow-md transition-shadow hover:shadow-lg">
+      <a
+        href={withBase('/vocabulary/test/')}
+        class="group rounded-lg border border-border bg-surface-raised p-5 no-underline shadow-md transition-shadow hover:shadow-lg"
+      >
         <p class="m-0 text-xs font-bold tracking-widest text-vocab uppercase">Test</p>
         <p class="m-0 mt-1 text-lg font-bold text-ink group-hover:text-vocab">Race the clock</p>
-        <p class="m-0 mt-1 text-sm text-ink-soft">Timed recall, five lives, high scores. Mix directions or drill one group.</p>
+        <p class="m-0 mt-1 text-sm text-ink-soft">
+          Timed recall, five lives, high scores. Mix directions or drill one group.
+        </p>
       </a>
     </div>
 
     <VocabularyBrowser client:load groups={groupRows}>
       <div>
-        <h2 class="mb-4 border-b border-border pb-2 text-sm font-bold tracking-wide text-ink-soft uppercase">Topic groups</h2>
+        <h2 class="mb-4 border-b border-border pb-2 text-sm font-bold tracking-wide text-ink-soft uppercase">
+          Topic groups
+        </h2>
         <ul class="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
-          {
-            groups.map((group) => (
-              <li>
-                <a
-                  href={withBase(`/vocabulary/${group.slug}/`)}
-                  class="group flex h-full flex-col rounded-md border border-border bg-surface-raised px-4 py-3 no-underline shadow-sm transition-colors hover:border-vocab"
-                >
-                  <span class="font-semibold text-ink group-hover:text-vocab">{group.title}</span>
-                  <span class="mt-1 text-sm text-ink-faint">{group.count} words</span>
-                </a>
-              </li>
-            ))
-          }
+          {groups.map((group) => (
+            <li>
+              <a
+                href={withBase(`/vocabulary/${group.slug}/`)}
+                class="group flex h-full flex-col rounded-md border border-border bg-surface-raised px-4 py-3 no-underline shadow-sm transition-colors hover:border-vocab"
+              >
+                <span class="font-semibold text-ink group-hover:text-vocab">{group.title}</span>
+                <span class="mt-1 text-sm text-ink-faint">{group.count} words</span>
+              </a>
+            </li>
+          ))}
         </ul>
       </div>
     </VocabularyBrowser>

@@ -22,7 +22,11 @@ interface Props {
   vocabulary: Record<string, VocabWordProgress>;
 }
 
-const TAB_LABEL: Record<Tab, string> = { general: 'General', vocabulary: 'Vocabulary', grammar: 'Grammar' };
+const TAB_LABEL: Record<Tab, string> = {
+  general: 'General',
+  vocabulary: 'Vocabulary',
+  grammar: 'Grammar',
+};
 
 export default function Notepad({ notepad, grammarNotepad, vocabulary }: Props) {
   const [tab, setTab] = useState<Tab>('general');
@@ -44,12 +48,13 @@ export default function Notepad({ notepad, grammarNotepad, vocabulary }: Props) 
   // Lazy-load the word list the first time the Vocabulary tab opens.
   useEffect(() => {
     if (tab !== 'vocabulary' || wordIndex) return;
-    void Promise.all([import('../../content/vocabulary/words.json'), import('../../content/vocabulary/groups.json')]).then(
-      ([wordsMod, groupsMod]) => {
-        setWordIndex(new Map((wordsMod.default as unknown as Word[]).map((w) => [w.id, w])));
-        setGroupTitles(new Map((groupsMod.default as WordGroup[]).map((g) => [g.slug, g.title])));
-      },
-    );
+    void Promise.all([
+      import('../../content/vocabulary/words.json'),
+      import('../../content/vocabulary/groups.json'),
+    ]).then(([wordsMod, groupsMod]) => {
+      setWordIndex(new Map((wordsMod.default as unknown as Word[]).map((w) => [w.id, w])));
+      setGroupTitles(new Map((groupsMod.default as WordGroup[]).map((g) => [g.slug, g.title])));
+    });
   }, [tab, wordIndex]);
 
   const rows = useMemo(() => {
@@ -58,7 +63,8 @@ export default function Notepad({ notepad, grammarNotepad, vocabulary }: Props) 
       .map(({ id, note }) => ({ id, note, word: wordIndex.get(id) }))
       .sort((a, b) =>
         a.word && b.word
-          ? a.word.group.localeCompare(b.word.group) || a.word.spanish.localeCompare(b.word.spanish, 'es')
+          ? a.word.group.localeCompare(b.word.group) ||
+            a.word.spanish.localeCompare(b.word.spanish, 'es')
           : a.id.localeCompare(b.id),
       );
   }, [noted, wordIndex]);
@@ -78,7 +84,9 @@ export default function Notepad({ notepad, grammarNotepad, vocabulary }: Props) 
   return (
     <section className="mt-6">
       <div className="mb-2 flex flex-wrap items-center gap-1">
-        <h2 className="m-0 mr-3 text-sm font-bold tracking-wide text-ink-soft uppercase">Notepad</h2>
+        <h2 className="m-0 mr-3 text-sm font-bold tracking-wide text-ink-soft uppercase">
+          Notepad
+        </h2>
         {(Object.keys(TAB_LABEL) as Tab[]).map((t) => (
           <button
             key={t}
@@ -88,7 +96,9 @@ export default function Notepad({ notepad, grammarNotepad, vocabulary }: Props) 
             className={`cursor-pointer rounded-pill border-2 px-3.5 py-1 text-xs font-bold ${tab === t ? 'border-gold bg-gold-bg text-gold' : 'border-border text-ink-soft hover:border-ink-faint'}`}
           >
             {TAB_LABEL[t]}
-            {t === 'vocabulary' && noted.length > 0 && <span className="ml-1.5 opacity-70">{noted.length}</span>}
+            {t === 'vocabulary' && noted.length > 0 && (
+              <span className="ml-1.5 opacity-70">{noted.length}</span>
+            )}
           </button>
         ))}
       </div>
@@ -129,15 +139,23 @@ export default function Notepad({ notepad, grammarNotepad, vocabulary }: Props) 
         ) : (
           <ul className="m-0 grid list-none gap-2 p-0">
             {rows.map(({ id, note, word }) => (
-              <li key={id} className="rounded-md border border-border bg-surface-raised px-4 py-3 shadow-sm">
+              <li
+                key={id}
+                className="rounded-md border border-border bg-surface-raised px-4 py-3 shadow-sm"
+              >
                 <div className="flex flex-wrap items-baseline gap-x-2">
                   {word ? (
                     <>
-                      <a href={withBase(`/vocabulary/${word.group}/`)} className="font-bold text-ink no-underline hover:text-vocab">
+                      <a
+                        href={withBase(`/vocabulary/${word.group}/`)}
+                        className="font-bold text-ink no-underline hover:text-vocab"
+                      >
                         {word.spanish}
                       </a>
                       <span className="text-sm text-ink-faint">{word.english}</span>
-                      <span className="ml-auto text-xs text-ink-faint">{groupTitles.get(word.group) ?? word.group}</span>
+                      <span className="ml-auto text-xs text-ink-faint">
+                        {groupTitles.get(word.group) ?? word.group}
+                      </span>
                     </>
                   ) : (
                     <span className="font-bold text-ink">{id}</span>
@@ -152,7 +170,12 @@ export default function Notepad({ notepad, grammarNotepad, vocabulary }: Props) 
                       maxLength={500}
                       autoFocus
                       // Put the caret at the END of the note, not the start.
-                      onFocus={(e) => e.currentTarget.setSelectionRange(e.currentTarget.value.length, e.currentTarget.value.length)}
+                      onFocus={(e) =>
+                        e.currentTarget.setSelectionRange(
+                          e.currentTarget.value.length,
+                          e.currentTarget.value.length,
+                        )
+                      }
                       className="w-full rounded-md border-2 border-border bg-surface-base px-3 py-2 text-sm text-ink outline-none focus:border-gold"
                     />
                     <div className="mt-2 flex justify-end gap-2">
@@ -174,7 +197,9 @@ export default function Notepad({ notepad, grammarNotepad, vocabulary }: Props) 
                   </div>
                 ) : (
                   <div className="mt-1 flex items-start justify-between gap-3">
-                    <p className="m-0 text-sm leading-relaxed whitespace-pre-wrap text-ink-soft">{note}</p>
+                    <p className="m-0 text-sm leading-relaxed whitespace-pre-wrap text-ink-soft">
+                      {note}
+                    </p>
                     <span className="flex shrink-0 gap-1">
                       <button
                         type="button"
@@ -186,7 +211,16 @@ export default function Notepad({ notepad, grammarNotepad, vocabulary }: Props) 
                         }}
                         className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-sm text-ink-faint hover:bg-surface-sunken hover:text-ink"
                       >
-                        <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <svg
+                          className="h-3.5 w-3.5"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
                           <path d="M12 20h9"></path>
                           <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
                         </svg>
@@ -198,7 +232,16 @@ export default function Notepad({ notepad, grammarNotepad, vocabulary }: Props) 
                         onClick={() => removeNote(id)}
                         className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-sm text-ink-faint hover:bg-surface-sunken hover:text-error"
                       >
-                        <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <svg
+                          className="h-3.5 w-3.5"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
                           <path d="M3 6h18m-2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                         </svg>
                       </button>

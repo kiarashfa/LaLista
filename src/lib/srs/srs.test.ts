@@ -32,7 +32,14 @@ describe('scheduling (date gates)', () => {
     expect(nextDueAt(6, 0, true)).toBe(10.5 * DAY);
   });
   it('isDue compares against dueAt', () => {
-    const p = { stage: 3, lastReinforced: 0, dueAt: 100, misses: 0, difficult: false, excluded: false };
+    const p = {
+      stage: 3,
+      lastReinforced: 0,
+      dueAt: 100,
+      misses: 0,
+      difficult: false,
+      excluded: false,
+    };
     expect(isDue(p, 99)).toBe(false);
     expect(isDue(p, 100)).toBe(true);
   });
@@ -56,7 +63,10 @@ describe('stage dots', () => {
 });
 
 describe('SessionQueue', () => {
-  const drain = (q: SessionQueue, onQuiz?: (id: string, n: number) => 'correct' | 'wrong' | 'skip') => {
+  const drain = (
+    q: SessionQueue,
+    onQuiz?: (id: string, n: number) => 'correct' | 'wrong' | 'skip',
+  ) => {
     const seen: { wordId: string; kind: string }[] = [];
     let quizCount = 0;
     for (let i = 0; i < 500; i++) {
@@ -80,14 +90,20 @@ describe('SessionQueue', () => {
   });
 
   it('later batches quiz everything and pull back earlier-session words', () => {
-    const q = new SessionQueue({ newWords: ['a', 'b', 'c', 'd', 'e', 'f'], dueWords: [], difficult: new Set() });
+    const q = new SessionQueue({
+      newWords: ['a', 'b', 'c', 'd', 'e', 'f'],
+      dueWords: [],
+      difficult: new Set(),
+    });
     const seen = drain(q);
     const batch2Words = ['d', 'e', 'f'];
     const batch2Quizzes = seen.filter((s) => s.kind === 'quiz' && batch2Words.includes(s.wordId));
     expect(batch2Quizzes.length).toBe(3); // all of batch 2
     // At least one earlier-batch word re-quizzed after batch 2's studies begin
     const batch2Start = seen.findIndex((s) => s.kind === 'study' && batch2Words.includes(s.wordId));
-    const pullbacks = seen.slice(batch2Start).filter((s) => s.kind === 'quiz' && ['a', 'b', 'c'].includes(s.wordId));
+    const pullbacks = seen
+      .slice(batch2Start)
+      .filter((s) => s.kind === 'quiz' && ['a', 'b', 'c'].includes(s.wordId));
     expect(pullbacks.length).toBeGreaterThanOrEqual(1);
   });
 
@@ -99,7 +115,11 @@ describe('SessionQueue', () => {
   });
 
   it('wrong answers resurface a few cards later in the same session', () => {
-    const q = new SessionQueue({ newWords: ['a', 'b', 'c', 'd', 'e', 'f'], dueWords: [], difficult: new Set() });
+    const q = new SessionQueue({
+      newWords: ['a', 'b', 'c', 'd', 'e', 'f'],
+      dueWords: [],
+      difficult: new Set(),
+    });
     let failedOnce = false;
     const seen = drain(q, (id) => {
       if (id === 'a' && !failedOnce) {
@@ -113,7 +133,11 @@ describe('SessionQueue', () => {
   });
 
   it('every introduced word eventually gets quizzed at least once (no orphans except first-batch subset)', () => {
-    const q = new SessionQueue({ newWords: ['a', 'b', 'c', 'd', 'e', 'f', 'g'], dueWords: [], difficult: new Set() });
+    const q = new SessionQueue({
+      newWords: ['a', 'b', 'c', 'd', 'e', 'f', 'g'],
+      dueWords: [],
+      difficult: new Set(),
+    });
     const seen = drain(q);
     const studied = new Set(seen.filter((s) => s.kind === 'study').map((s) => s.wordId));
     expect(studied.size).toBe(7);
@@ -123,14 +147,22 @@ describe('SessionQueue', () => {
   });
 
   it('retire removes a word from the whole session (mark-as-known)', () => {
-    const q = new SessionQueue({ newWords: ['a', 'b', 'c', 'd', 'e', 'f'], dueWords: [], difficult: new Set() });
+    const q = new SessionQueue({
+      newWords: ['a', 'b', 'c', 'd', 'e', 'f'],
+      dueWords: [],
+      difficult: new Set(),
+    });
     q.retire('a');
     const seen = drain(q);
     expect(seen.some((s) => s.wordId === 'a')).toBe(false);
   });
 
   it('jumpTo puts a new word up next as study→quiz', () => {
-    const q = new SessionQueue({ newWords: ['a', 'b', 'c', 'z'], dueWords: [], difficult: new Set() });
+    const q = new SessionQueue({
+      newWords: ['a', 'b', 'c', 'z'],
+      dueWords: [],
+      difficult: new Set(),
+    });
     q.jumpTo('z', true);
     expect(q.next()).toEqual({ wordId: 'z', kind: 'study' });
     expect(q.next()).toEqual({ wordId: 'z', kind: 'quiz' });

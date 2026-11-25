@@ -39,48 +39,64 @@ const lessonRows = metas
 >
   <main class="mx-auto w-full max-w-[900px] flex-1 px-6 py-12 sm:px-8">
     <header class="relative mb-10">
-      <span class="font-display pointer-events-none absolute -top-8 -left-2 z-0 text-[9rem] leading-none font-light text-grammar opacity-[0.07] select-none" aria-hidden="true">¡</span>
-      <h1 class="display-editorial relative z-10 m-0 text-4xl font-medium text-ink sm:text-5xl">Grammar</h1>
+      <span
+        class="font-display pointer-events-none absolute -top-8 -left-2 z-0 text-[9rem] leading-none font-light text-grammar opacity-[0.07] select-none"
+        aria-hidden="true"
+      >
+        ¡
+      </span>
+      <h1 class="display-editorial relative z-10 m-0 text-4xl font-medium text-ink sm:text-5xl">
+        Grammar
+      </h1>
       <p class="relative z-10 mt-4 text-lg leading-relaxed text-ink-soft">
-        A topic-based reference, not a leveled course: each chapter covers one grammatical topic completely, from its A1 core
-        to wherever it naturally extends. Read chapters in any order, since prerequisites are only suggestions, never
-        requirements. Every chapter ends with an interactive workbook to put the topic into practice.
+        A topic-based reference, not a leveled course: each chapter covers one grammatical topic
+        completely, from its A1 core to wherever it naturally extends. Read chapters in any order,
+        since prerequisites are only suggestions, never requirements. Every chapter ends with an
+        interactive workbook to put the topic into practice.
       </p>
     </header>
 
     <GrammarBrowser client:load lessons={lessonRows}>
       <div>
-        {
-          GRAMMAR_PARTS.map((part) => (
-            <section class="mb-10">
-              <h2 class="mb-4 flex items-baseline gap-3 border-b border-border pb-2">
-                <span class="font-display text-lg text-grammar italic">Part {part.numeral}</span>
-                <span class="text-sm font-semibold tracking-wide text-ink-soft uppercase">{part.title}</span>
-              </h2>
-              <ul class="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
-                {Array.from({ length: part.to - part.from + 1 }, (_, i) => {
-                  const id = lessonId(part.from + i);
-                  const meta = byId.get(id)!;
-                  return (
-                    <li>
-                      <a
-                        href={withBase(`/grammar/${id}/`)}
-                        class="group flex h-full flex-col rounded-md border border-border bg-surface-raised px-4 py-3 no-underline shadow-sm transition-colors hover:border-grammar"
-                      >
-                        <span class="flex items-baseline gap-2">
-                          <span class="text-xs font-bold text-grammar tabular-nums">{String(lessonNumber(id)).padStart(2, '0')}</span>
-                          <span class="font-semibold text-ink group-hover:text-grammar">{meta.title}</span>
-                          <span class="ml-auto shrink-0 rounded-pill bg-surface-sunken px-2 py-0.5 text-[0.65rem] font-bold text-ink-faint">{meta.level}</span>
+        {GRAMMAR_PARTS.map((part) => (
+          <section class="mb-10">
+            <h2 class="mb-4 flex items-baseline gap-3 border-b border-border pb-2">
+              <span class="font-display text-lg text-grammar italic">Part {part.numeral}</span>
+              <span class="text-sm font-semibold tracking-wide text-ink-soft uppercase">
+                {part.title}
+              </span>
+            </h2>
+            <ul class="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
+              {Array.from({ length: part.to - part.from + 1 }, (_, i) => {
+                const id = lessonId(part.from + i);
+                const meta = byId.get(id)!;
+                return (
+                  <li>
+                    <a
+                      href={withBase(`/grammar/${id}/`)}
+                      class="group flex h-full flex-col rounded-md border border-border bg-surface-raised px-4 py-3 no-underline shadow-sm transition-colors hover:border-grammar"
+                    >
+                      <span class="flex items-baseline gap-2">
+                        <span class="text-xs font-bold text-grammar tabular-nums">
+                          {String(lessonNumber(id)).padStart(2, '0')}
                         </span>
-                        <span class="mt-1 line-clamp-2 text-[0.82rem] leading-snug text-ink-faint">{meta.summary}</span>
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ))
-        }
+                        <span class="font-semibold text-ink group-hover:text-grammar">
+                          {meta.title}
+                        </span>
+                        <span class="ml-auto shrink-0 rounded-pill bg-surface-sunken px-2 py-0.5 text-[0.65rem] font-bold text-ink-faint">
+                          {meta.level}
+                        </span>
+                      </span>
+                      <span class="mt-1 line-clamp-2 text-[0.82rem] leading-snug text-ink-faint">
+                        {meta.summary}
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
       </div>
     </GrammarBrowser>
   </main>

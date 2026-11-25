@@ -16,4 +16,11 @@ const resolved = match ? withBase(`/grammar/${match[1]}/`) : href;
 const external = /^https?:\/\//.test(resolved);
 ---
 
-<a href={resolved} {...rest} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}><slot /></a>
+<a
+  href={resolved}
+  {...rest}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+>
+  <slot />
+</a>

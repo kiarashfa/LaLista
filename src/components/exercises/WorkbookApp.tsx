@@ -76,7 +76,13 @@ function correctAnswerText(ex: Exercise): string {
   }
 }
 
-function ExerciseBody({ exercise, onGraded }: { exercise: Exercise; onGraded: (c: boolean) => void }) {
+function ExerciseBody({
+  exercise,
+  onGraded,
+}: {
+  exercise: Exercise;
+  onGraded: (c: boolean) => void;
+}) {
   switch (exercise.type) {
     case 'multiple-choice':
       return <MultipleChoice exercise={exercise} onGraded={onGraded} />;
@@ -99,7 +105,14 @@ function ExerciseBody({ exercise, onGraded }: { exercise: Exercise; onGraded: (c
   }
 }
 
-export default function WorkbookApp({ lessonId, lessonNumber, exercises, lessonUrl, nextUrl, nextTitle }: Props) {
+export default function WorkbookApp({
+  lessonId,
+  lessonNumber,
+  exercises,
+  lessonUrl,
+  nextUrl,
+  nextTitle,
+}: Props) {
   const [phase, setPhase] = useState<Phase>('loading');
   const [attempt, setAttempt] = useState(1);
   const [index, setIndex] = useState(0);
@@ -164,19 +177,30 @@ export default function WorkbookApp({ lessonId, lessonNumber, exercises, lessonU
   if (phase === 'loading') return null;
 
   if (phase === 'prep') {
-    return <LoadingBar label="Preparing exercises…" accent="grammar" onDone={() => setPhase(prepTarget.current)} />;
+    return (
+      <LoadingBar
+        label="Preparing exercises…"
+        accent="grammar"
+        onDone={() => setPhase(prepTarget.current)}
+      />
+    );
   }
 
   if (phase === 'locked') {
     return (
       <div className="rounded-lg border border-border bg-surface-raised px-8 py-10 text-center shadow-md">
-        <p className="m-0 text-4xl" aria-hidden="true">🔒</p>
+        <p className="m-0 text-4xl" aria-hidden="true">
+          🔒
+        </p>
         <h2 className="mt-3 mb-2 text-xl font-bold text-ink">Read the chapter first</h2>
         <p className="mx-auto mb-6 max-w-[420px] text-sm leading-relaxed text-ink-soft">
-          The workbook unlocks once you've marked Chapter {lessonNumber} as read (a one-time step, not a test). If you've
-          already read it, just hit the button at the bottom of the chapter.
+          The workbook unlocks once you've marked Chapter {lessonNumber} as read (a one-time step,
+          not a test). If you've already read it, just hit the button at the bottom of the chapter.
         </p>
-        <a href={lessonUrl} className="rounded-pill bg-grammar px-6 py-3 text-sm font-bold text-white no-underline hover:bg-grammar-hover">
+        <a
+          href={lessonUrl}
+          className="rounded-pill bg-grammar px-6 py-3 text-sm font-bold text-white no-underline hover:bg-grammar-hover"
+        >
           Go to the chapter →
         </a>
       </div>
@@ -190,18 +214,24 @@ export default function WorkbookApp({ lessonId, lessonNumber, exercises, lessonU
     return (
       <div className="rounded-lg border border-border bg-surface-raised px-8 py-10 text-center shadow-md">
         <p className={`display-friendly m-0 text-6xl font-semibold ${BAND_COLOR[band]}`}>{pct}%</p>
-        <p className={`mt-1 text-sm font-bold tracking-wide uppercase ${BAND_COLOR[band]}`}>{BAND_LABEL[band]}</p>
+        <p className={`mt-1 text-sm font-bold tracking-wide uppercase ${BAND_COLOR[band]}`}>
+          {BAND_LABEL[band]}
+        </p>
         <p className="mt-3 text-ink-soft">
           {correct} of {total} correct
           {outcome.improved ? (
-            <span className="ml-2 rounded-pill bg-gold-bg px-2.5 py-0.5 text-xs font-bold text-gold">New best!</span>
+            <span className="ml-2 rounded-pill bg-gold-bg px-2.5 py-0.5 text-xs font-bold text-gold">
+              New best!
+            </span>
           ) : (
             <span className="ml-2 text-sm text-ink-faint">
               (best: {outcome.best.correct}/{outcome.best.total})
             </span>
           )}
         </p>
-        <p className="mt-1 text-xs text-ink-faint">Retake any time. Only your best attempt counts.</p>
+        <p className="mt-1 text-xs text-ink-faint">
+          Retake any time. Only your best attempt counts.
+        </p>
         <SaveNudge />
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <button
@@ -220,11 +250,17 @@ export default function WorkbookApp({ lessonId, lessonNumber, exercises, lessonU
           >
             ↻ Retake
           </button>
-          <a href={lessonUrl} className="rounded-pill border-2 border-border px-5 py-2.5 text-sm font-bold text-ink no-underline hover:border-grammar">
+          <a
+            href={lessonUrl}
+            className="rounded-pill border-2 border-border px-5 py-2.5 text-sm font-bold text-ink no-underline hover:border-grammar"
+          >
             Back to the chapter
           </a>
           {nextUrl && (
-            <a href={nextUrl} className="rounded-pill bg-grammar px-5 py-2.5 text-sm font-bold text-white no-underline hover:bg-grammar-hover">
+            <a
+              href={nextUrl}
+              className="rounded-pill bg-grammar px-5 py-2.5 text-sm font-bold text-white no-underline hover:bg-grammar-hover"
+            >
               Next: {nextTitle} →
             </a>
           )}
@@ -240,7 +276,9 @@ export default function WorkbookApp({ lessonId, lessonNumber, exercises, lessonU
           <span className="font-semibold text-ink-soft">
             Exercise {index + 1} of {total}
           </span>
-          <span className="text-xs text-ink-faint">{results.filter(Boolean).length} correct so far</span>
+          <span className="text-xs text-ink-faint">
+            {results.filter(Boolean).length} correct so far
+          </span>
         </div>
         <div className="h-1.5 overflow-hidden rounded-pill bg-surface-sunken">
           <div
@@ -273,7 +311,9 @@ export default function WorkbookApp({ lessonId, lessonNumber, exercises, lessonU
             className={`mt-6 rounded-md px-4 py-3 text-sm ${graded ? 'bg-success-bg text-success' : 'bg-error-bg text-error'}`}
             role="status"
           >
-            <p className="m-0 font-bold">{graded ? '¡Correcto!' : skipped ? 'Skipped' : 'Not quite.'}</p>
+            <p className="m-0 font-bold">
+              {graded ? '¡Correcto!' : skipped ? 'Skipped' : 'Not quite.'}
+            </p>
             {skipped ? (
               <p className="m-0 mt-1">
                 Correct answer: <b>{correctAnswerText(exercise)}</b>
@@ -286,7 +326,11 @@ export default function WorkbookApp({ lessonId, lessonNumber, exercises, lessonU
                 </p>
               )
             )}
-            {exercise.note && <p className="m-0 mt-2 border-t border-current/20 pt-2 text-ink-soft">💡 {exercise.note}</p>}
+            {exercise.note && (
+              <p className="m-0 mt-2 border-t border-current/20 pt-2 text-ink-soft">
+                💡 {exercise.note}
+              </p>
+            )}
             {!graded && (
               /* The universal "why" pointer — the chapter
                  IS the explanation, one click away, exercise kept in place. */

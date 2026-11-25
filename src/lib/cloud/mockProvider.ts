@@ -11,7 +11,12 @@
  * redirect (like Dropbox) instead of in place (like Google).
  */
 import { withBase } from '../paths';
-import { CloudAuthError, type CloudProvider, type ConnectIntent, type RedirectResult } from './types';
+import {
+  CloudAuthError,
+  type CloudProvider,
+  type ConnectIntent,
+  type RedirectResult,
+} from './types';
 
 const FILES_KEY = 'lalista-dev:mock-files';
 const PENDING_KEY = 'lalista-dev:mock-pending';
@@ -26,7 +31,8 @@ interface MockFile {
 }
 
 const files = (): Record<string, MockFile> => JSON.parse(localStorage.getItem(FILES_KEY) ?? '{}');
-const writeFiles = (f: Record<string, MockFile>) => localStorage.setItem(FILES_KEY, JSON.stringify(f));
+const writeFiles = (f: Record<string, MockFile>) =>
+  localStorage.setItem(FILES_KEY, JSON.stringify(f));
 const delay = () => new Promise((r) => setTimeout(r, LATENCY_MS));
 
 async function authed(): Promise<void> {
@@ -44,7 +50,10 @@ export const mockProvider: CloudProvider = {
   preload() {},
   async connect(_hint, intent: ConnectIntent = 'start') {
     if (localStorage.getItem('lalista-dev:mock-redirect') === '1') {
-      localStorage.setItem(PENDING_KEY, JSON.stringify({ intent, returnTo: intent === 'reconnect' ? location.href : null }));
+      localStorage.setItem(
+        PENDING_KEY,
+        JSON.stringify({ intent, returnTo: intent === 'reconnect' ? location.href : null }),
+      );
       location.assign(`${withBase('/progress/')}?code=mock&state=mock`);
       return new Promise<never>(() => {});
     }
@@ -54,7 +63,10 @@ export const mockProvider: CloudProvider = {
   },
   async completeRedirect(): Promise<RedirectResult | null> {
     const url = new URL(location.href);
-    const pending = JSON.parse(localStorage.getItem(PENDING_KEY) ?? 'null') as { intent: ConnectIntent; returnTo: string | null } | null;
+    const pending = JSON.parse(localStorage.getItem(PENDING_KEY) ?? 'null') as {
+      intent: ConnectIntent;
+      returnTo: string | null;
+    } | null;
     if (url.searchParams.get('state') !== 'mock' || !pending) return null;
     localStorage.removeItem(PENDING_KEY);
     history.replaceState(history.state, '', url.pathname);
@@ -65,7 +77,11 @@ export const mockProvider: CloudProvider = {
   forget: () => localStorage.removeItem(TOKEN_KEY),
   async list() {
     await authed();
-    return Object.entries(files()).map(([id, f]) => ({ id, profileName: f.profileName, modifiedAt: f.modifiedAt }));
+    return Object.entries(files()).map(([id, f]) => ({
+      id,
+      profileName: f.profileName,
+      modifiedAt: f.modifiedAt,
+    }));
   },
   async stat(id) {
     await authed();

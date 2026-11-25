@@ -10,13 +10,19 @@
 import { useEffect, useState } from 'react';
 import { availableProviders } from '../../lib/cloud/providers';
 import type { SyncStatus } from '../../lib/cloud/sync';
-import { CloudCancelledError, type CloudProvider, type ProviderId, type RemoteSave } from '../../lib/cloud/types';
+import {
+  CloudCancelledError,
+  type CloudProvider,
+  type ProviderId,
+  type RemoteSave,
+} from '../../lib/cloud/types';
 import ProviderLogo from './ProviderLogo';
 
 /** User-facing message for a failed cloud action; null for a plain cancel. */
 export function cloudErrorMessage(e: unknown): string | null {
   if (e instanceof CloudCancelledError) return e.message === 'Cancelled' ? null : e.message;
-  if (e instanceof TypeError) return "Couldn't reach the cloud. Check your connection and try again.";
+  if (e instanceof TypeError)
+    return "Couldn't reach the cloud. Check your connection and try again.";
   return e instanceof Error ? e.message : 'Something went wrong. Please try again.';
 }
 
@@ -44,7 +50,9 @@ function LogoTile({ id, size = 'lg' }: { id: ProviderId; size?: 'sm' | 'lg' }) {
   const box = size === 'lg' ? 'h-11 w-11' : 'h-9 w-9';
   const logo = size === 'lg' ? 'h-6 w-6' : 'h-5 w-5';
   return (
-    <span className={`flex shrink-0 items-center justify-center rounded-md border border-border bg-white text-ink-soft ${box}`}>
+    <span
+      className={`flex shrink-0 items-center justify-center rounded-md border border-border bg-white text-ink-soft ${box}`}
+    >
       <ProviderLogo id={id} className={logo} />
     </span>
   );
@@ -97,7 +105,11 @@ export function CloudStart({ providers, busy, choice, onStart, onPick, onBack }:
             </li>
           ))}
         </ul>
-        <button type="button" onClick={onBack} className="mt-3 cursor-pointer text-sm font-semibold text-ink-soft underline">
+        <button
+          type="button"
+          onClick={onBack}
+          className="mt-3 cursor-pointer text-sm font-semibold text-ink-soft underline"
+        >
           Back
         </button>
       </div>
@@ -116,8 +128,12 @@ export function CloudStart({ providers, busy, choice, onStart, onPick, onBack }:
         >
           <LogoTile id={p.id} />
           <span className="min-w-0">
-            <span className="block font-bold text-ink">{busy === p.id ? `Connecting to ${p.label}…` : `Continue with ${p.label}`}</span>
-            <span className="mt-0.5 block text-sm text-ink-soft">Pick up on any device. Progress syncs by itself.</span>
+            <span className="block font-bold text-ink">
+              {busy === p.id ? `Connecting to ${p.label}…` : `Continue with ${p.label}`}
+            </span>
+            <span className="mt-0.5 block text-sm text-ink-soft">
+              Pick up on any device. Progress syncs by itself.
+            </span>
           </span>
         </button>
       ))}
@@ -147,18 +163,31 @@ interface PanelProps {
   onSaveCopy: () => void;
 }
 
-export function CloudStatusPanel({ providers, cloud, onConnect, connecting, onStop, onSaveCopy }: PanelProps) {
+export function CloudStatusPanel({
+  providers,
+  cloud,
+  onConnect,
+  connecting,
+  onStop,
+  onSaveCopy,
+}: PanelProps) {
   const [confirmStop, setConfirmStop] = useState(false);
 
   if (cloud.link) {
     const attention = cloud.phase === 'needs-auth' || cloud.phase === 'error';
     return (
-      <section className={`mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border bg-surface-raised px-5 py-4 shadow-sm ${attention ? 'border-warning' : 'border-border'}`}>
+      <section
+        className={`mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border bg-surface-raised px-5 py-4 shadow-sm ${attention ? 'border-warning' : 'border-border'}`}
+      >
         <LogoTile id={cloud.link.provider} size="sm" />
         <div className="min-w-[12rem] flex-1">
           <p className="m-0 text-sm font-bold text-ink">Syncing with {cloud.providerLabel}</p>
-          {cloud.link.account && <p className="m-0 truncate text-xs text-ink-faint">{cloud.link.account}</p>}
-          <p className={`m-0 text-xs ${attention ? 'font-semibold text-warning' : 'text-ink-soft'}`}>
+          {cloud.link.account && (
+            <p className="m-0 truncate text-xs text-ink-faint">{cloud.link.account}</p>
+          )}
+          <p
+            className={`m-0 text-xs ${attention ? 'font-semibold text-warning' : 'text-ink-soft'}`}
+          >
             {PHASE_TEXT[cloud.phase]}
             {cloud.phase === 'error' && cloud.error ? `: ${cloud.error}` : ''}
             {cloud.link.lastSyncAt ? ` · last synced ${when(cloud.link.lastSyncAt)}` : ''}
@@ -166,20 +195,38 @@ export function CloudStatusPanel({ providers, cloud, onConnect, connecting, onSt
         </div>
         {confirmStop ? (
           <span className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-ink-soft">Stop syncing on this device? Your copy in {cloud.providerLabel} stays.</span>
-            <button type="button" onClick={onStop} className="cursor-pointer rounded-pill border-2 border-error px-3 py-1 font-bold text-error">
+            <span className="text-ink-soft">
+              Stop syncing on this device? Your copy in {cloud.providerLabel} stays.
+            </span>
+            <button
+              type="button"
+              onClick={onStop}
+              className="cursor-pointer rounded-pill border-2 border-error px-3 py-1 font-bold text-error"
+            >
               Stop syncing
             </button>
-            <button type="button" onClick={() => setConfirmStop(false)} className="cursor-pointer font-semibold text-ink-soft underline">
+            <button
+              type="button"
+              onClick={() => setConfirmStop(false)}
+              className="cursor-pointer font-semibold text-ink-soft underline"
+            >
               Keep
             </button>
           </span>
         ) : (
           <span className="flex flex-wrap items-center gap-3 text-xs font-semibold">
-            <button type="button" onClick={onSaveCopy} className="cursor-pointer text-ink-soft underline hover:text-ink">
+            <button
+              type="button"
+              onClick={onSaveCopy}
+              className="cursor-pointer text-ink-soft underline hover:text-ink"
+            >
               Save a copy to a file
             </button>
-            <button type="button" onClick={() => setConfirmStop(true)} className="cursor-pointer text-ink-soft underline hover:text-ink">
+            <button
+              type="button"
+              onClick={() => setConfirmStop(true)}
+              className="cursor-pointer text-ink-soft underline hover:text-ink"
+            >
               Stop syncing here
             </button>
           </span>
@@ -194,7 +241,9 @@ export function CloudStatusPanel({ providers, cloud, onConnect, connecting, onSt
     <section className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border border-dashed border-border bg-surface-raised px-5 py-4">
       <div className="min-w-[12rem] flex-1">
         <p className="m-0 text-sm font-bold text-ink">Studying on more than one device?</p>
-        <p className="m-0 text-xs text-ink-soft">Sync this profile through your own cloud and stop moving files around.</p>
+        <p className="m-0 text-xs text-ink-soft">
+          Sync this profile through your own cloud and stop moving files around.
+        </p>
       </div>
       <span className="flex flex-wrap gap-2">
         {providers.map((p) => (

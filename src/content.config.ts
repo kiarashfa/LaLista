@@ -13,12 +13,20 @@ const lessonFolderId = ({ entry }: { entry: string }) => entry.split('/')[0];
 
 /** Lesson prose (lesson.mdx) — no frontmatter; title/level live in grammarMeta. */
 const grammarLessons = defineCollection({
-  loader: glob({ pattern: 'lesson-*/lesson.mdx', base: './data/grammar', generateId: lessonFolderId }),
+  loader: glob({
+    pattern: 'lesson-*/lesson.mdx',
+    base: './data/grammar',
+    generateId: lessonFolderId,
+  }),
 });
 
 /** meta.json — the lesson metadata schema. */
 const grammarMeta = defineCollection({
-  loader: glob({ pattern: 'lesson-*/meta.json', base: './data/grammar', generateId: lessonFolderId }),
+  loader: glob({
+    pattern: 'lesson-*/meta.json',
+    base: './data/grammar',
+    generateId: lessonFolderId,
+  }),
   schema: z.object({
     title: z.string(),
     level: z.enum(['A1', 'A2', 'B1', 'B2', 'C1']),
@@ -33,7 +41,11 @@ const grammarMeta = defineCollection({
  * enforced by scripts/validate-grammar.ts.
  */
 const grammarExercises = defineCollection({
-  loader: glob({ pattern: 'lesson-*/exercises.json', base: './data/grammar', generateId: lessonFolderId }),
+  loader: glob({
+    pattern: 'lesson-*/exercises.json',
+    base: './data/grammar',
+    generateId: lessonFolderId,
+  }),
   schema: z.object({
     lessonId: z.string(),
     exercises: z.array(z.looseObject({ id: z.string(), type: z.string() })),

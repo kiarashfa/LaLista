@@ -13,7 +13,10 @@ const HANDLE_KEY = 'progress-file';
 type FileHandle = FileSystemFileHandle & {
   queryPermission?: (opts: { mode: string }) => Promise<PermissionState>;
   requestPermission?: (opts: { mode: string }) => Promise<PermissionState>;
-  createWritable: () => Promise<{ write: (data: string) => Promise<void>; close: () => Promise<void> }>;
+  createWritable: () => Promise<{
+    write: (data: string) => Promise<void>;
+    close: () => Promise<void>;
+  }>;
 };
 
 declare global {
@@ -38,7 +41,10 @@ function openDb(): Promise<IDBDatabase> {
   });
 }
 
-async function idb<T>(mode: IDBTransactionMode, fn: (store: IDBObjectStore) => IDBRequest): Promise<T> {
+async function idb<T>(
+  mode: IDBTransactionMode,
+  fn: (store: IDBObjectStore) => IDBRequest,
+): Promise<T> {
   const db = await openDb();
   try {
     return await new Promise<T>((resolve, reject) => {
@@ -114,7 +120,10 @@ export type SaveOutcome = 'saved-in-place' | 'saved-as' | 'downloaded' | 'cancel
  * Save via the stored handle when possible; otherwise ask for a location
  * (FSA) or fall back to a classic download.
  */
-export async function saveProgressFile(contents: string, suggestedName: string): Promise<SaveOutcome> {
+export async function saveProgressFile(
+  contents: string,
+  suggestedName: string,
+): Promise<SaveOutcome> {
   if (supportsFileSystemAccess()) {
     const existing = await storedHandle();
     if (existing && (await ensurePermission(existing))) {

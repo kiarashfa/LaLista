@@ -1,7 +1,13 @@
 /** Shared UI primitives for the workbook exercise components. */
 import type { ReactNode } from 'react';
 
-export function SubmitButton({ children = 'Check', disabled = false }: { children?: ReactNode; disabled?: boolean }) {
+export function SubmitButton({
+  children = 'Check',
+  disabled = false,
+}: {
+  children?: ReactNode;
+  disabled?: boolean;
+}) {
   return (
     <button
       type="submit"
@@ -27,7 +33,8 @@ function insertAtCaret(char: string) {
   const start = el.selectionStart ?? el.value.length;
   const end = el.selectionEnd ?? el.value.length;
   const next = el.value.slice(0, start) + char + el.value.slice(end);
-  const proto = el instanceof HTMLInputElement ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype;
+  const proto =
+    el instanceof HTMLInputElement ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype;
   const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
   setter?.call(el, next);
   el.dispatchEvent(new Event('input', { bubbles: true }));

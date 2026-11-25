@@ -26,9 +26,15 @@ const nextTitle = nextId ? (allMetas.find((m) => m.id === nextId)?.data.title ??
 
 <BaseLayout requireProfile section="grammar" title={`Workbook: ${meta.data.title} · LaLista`}>
   <main class="mx-auto w-full max-w-[720px] flex-1 px-4 py-10 sm:px-8">
-    <a href={withBase(`/grammar/${id}/`)} class="text-sm font-semibold text-grammar no-underline">← Chapter {number}</a>
-    <p class="mt-5 mb-1 text-sm font-bold tracking-wider text-grammar uppercase">Workbook · Chapter {number}</p>
-    <h1 class="display-editorial m-0 mb-8 text-3xl font-medium text-ink sm:text-4xl">{meta.data.title}</h1>
+    <a href={withBase(`/grammar/${id}/`)} class="text-sm font-semibold text-grammar no-underline">
+      ← Chapter {number}
+    </a>
+    <p class="mt-5 mb-1 text-sm font-bold tracking-wider text-grammar uppercase">
+      Workbook · Chapter {number}
+    </p>
+    <h1 class="display-editorial m-0 mb-8 text-3xl font-medium text-ink sm:text-4xl">
+      {meta.data.title}
+    </h1>
 
     <WorkbookApp
       client:only="react"

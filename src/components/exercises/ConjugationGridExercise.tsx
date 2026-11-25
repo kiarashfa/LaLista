@@ -9,9 +9,22 @@ import { BOOT_PRONOUNS, type ConjugationGridExercise as Ex } from '../../types/e
 import { CharPalette, SubmitButton } from './ui';
 
 /** Render order: left column singular, right column plural (matches BootTable). */
-const GRID_ORDER = [BOOT_PRONOUNS[0], BOOT_PRONOUNS[3], BOOT_PRONOUNS[1], BOOT_PRONOUNS[4], BOOT_PRONOUNS[2], BOOT_PRONOUNS[5]];
+const GRID_ORDER = [
+  BOOT_PRONOUNS[0],
+  BOOT_PRONOUNS[3],
+  BOOT_PRONOUNS[1],
+  BOOT_PRONOUNS[4],
+  BOOT_PRONOUNS[2],
+  BOOT_PRONOUNS[5],
+];
 
-export function ConjugationGrid({ exercise, onGraded }: { exercise: Ex; onGraded: (correct: boolean) => void }) {
+export function ConjugationGrid({
+  exercise,
+  onGraded,
+}: {
+  exercise: Ex;
+  onGraded: (correct: boolean) => void;
+}) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<GridResult | null>(null);
   const answered = result !== null;
@@ -27,7 +40,9 @@ export function ConjugationGrid({ exercise, onGraded }: { exercise: Ex; onGraded
 
   return (
     <form onSubmit={submit}>
-      <p className="display-friendly mb-4 text-center text-2xl font-semibold text-ink italic">{exercise.verb}</p>
+      <p className="display-friendly mb-4 text-center text-2xl font-semibold text-ink italic">
+        {exercise.verb}
+      </p>
       <div className="overflow-hidden rounded-md border border-border bg-surface-raised shadow-sm">
         <div className="grid grid-cols-1 sm:grid-cols-2">
           {GRID_ORDER.map((pronoun, i) => {
@@ -67,11 +82,21 @@ export function ConjugationGrid({ exercise, onGraded }: { exercise: Ex; onGraded
                               : 'border-border bg-surface-base text-ink focus:border-grammar',
                       ].join(' ')}
                     />
-                    {cellOk === 'wrong' && <span className="mt-0.5 text-xs font-semibold text-success">{exercise.correctAnswers[pronoun]}</span>}
-                    {cellOk === 'accent' && <span className="mt-0.5 text-xs font-semibold text-warning">{exercise.correctAnswers[pronoun]}</span>}
+                    {cellOk === 'wrong' && (
+                      <span className="mt-0.5 text-xs font-semibold text-success">
+                        {exercise.correctAnswers[pronoun]}
+                      </span>
+                    )}
+                    {cellOk === 'accent' && (
+                      <span className="mt-0.5 text-xs font-semibold text-warning">
+                        {exercise.correctAnswers[pronoun]}
+                      </span>
+                    )}
                   </span>
                 ) : (
-                  <span className="font-display text-[1.02rem] font-semibold text-ink">{given}</span>
+                  <span className="font-display text-[1.02rem] font-semibold text-ink">
+                    {given}
+                  </span>
                 )}
               </div>
             );
@@ -80,9 +105,11 @@ export function ConjugationGrid({ exercise, onGraded }: { exercise: Ex; onGraded
       </div>
       {answered && result.accentMisses > 0 && (
         <p className="m-0 mt-3 rounded-md border border-warning bg-gold-bg px-3 py-2 text-sm text-ink-soft">
-          <b className="text-warning">{result.accentMisses === 1 ? 'One form' : `${result.accentMisses} forms`}</b> had the
-          right conjugation but a missing tilde. Counted as correct, with the exact spelling shown in amber. Accents are part of
-          the word.
+          <b className="text-warning">
+            {result.accentMisses === 1 ? 'One form' : `${result.accentMisses} forms`}
+          </b>{' '}
+          had the right conjugation but a missing tilde. Counted as correct, with the exact spelling
+          shown in amber. Accents are part of the word.
         </p>
       )}
       <div className="mt-3 flex items-start justify-between gap-4">

@@ -30,7 +30,10 @@ export function normalizeAnswer(text: string): string {
  * it's a distinct letter, not an accent (año ≠ ano).
  */
 export function stripSpanishAccents(text: string): string {
-  return text.normalize('NFD').replace(/[\u0301\u0308]/g, '').normalize('NFC');
+  return text
+    .normalize('NFD')
+    .replace(/[\u0301\u0308]/g, '')
+    .normalize('NFC');
 }
 
 /**
@@ -63,7 +66,10 @@ export function sentenceEquals(expected: string, actual: string): boolean {
   return strip(e) === strip(a);
 }
 
-export function gradeMultipleChoice(ex: MultipleChoiceExercise | GenderAgreementExercise, selected: string): boolean {
+export function gradeMultipleChoice(
+  ex: MultipleChoiceExercise | GenderAgreementExercise,
+  selected: string,
+): boolean {
   return selected === ex.correctAnswer;
 }
 
@@ -75,7 +81,10 @@ export function gradeErrorCorrection(ex: ErrorCorrectionExercise, answer: string
   return gradeTyped(ex.correctSentence, answer, true);
 }
 
-export function gradeSentenceTransformation(ex: SentenceTransformationExercise, answer: string): TypedGrade {
+export function gradeSentenceTransformation(
+  ex: SentenceTransformationExercise,
+  answer: string,
+): TypedGrade {
   return gradeTyped(ex.correctAnswer, answer, true);
 }
 
@@ -87,7 +96,10 @@ export interface GridResult {
 }
 
 /** All blanks must be at least accent-close for the exercise to count. */
-export function gradeConjugationGrid(ex: ConjugationGridExercise, answers: Record<string, string>): GridResult {
+export function gradeConjugationGrid(
+  ex: ConjugationGridExercise,
+  answers: Record<string, string>,
+): GridResult {
   const cells: Record<string, TypedGrade> = {};
   for (const pronoun of ex.blankForms) {
     cells[pronoun] = gradeTyped(ex.correctAnswers[pronoun] ?? '', answers[pronoun] ?? '');

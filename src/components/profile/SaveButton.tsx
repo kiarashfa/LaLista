@@ -46,14 +46,25 @@ const TONE_TEXT: Record<Tone, string> = {
 const EASE = 'ease-[cubic-bezier(0.22,1,0.36,1)]';
 /** Mark in: after the stretch has begun. Mark out: first, before the shrink. */
 const markMotion = (open: boolean) =>
-  open ? 'translate-x-0 scale-100 opacity-100 duration-[260ms] delay-[160ms]' : '-translate-x-1 scale-50 opacity-0 duration-[160ms] delay-0';
+  open
+    ? 'translate-x-0 scale-100 opacity-100 duration-[260ms] delay-[160ms]'
+    : '-translate-x-1 scale-50 opacity-0 duration-[160ms] delay-0';
 
 function Mark({ kind, tone }: { kind: MarkKind; tone: Tone }) {
   if (kind === 'dot') return <span className="block h-2.5 w-2.5 rounded-pill bg-vocab" />;
-  if (kind === 'bang') return <span className={`text-lg leading-none font-black ${TONE_TEXT[tone]}`}>!</span>;
+  if (kind === 'bang')
+    return <span className={`text-lg leading-none font-black ${TONE_TEXT[tone]}`}>!</span>;
   const path = kind === 'check' ? 'M20 6 9 17l-5-5' : 'M18 6 6 18M6 6l12 12';
   return (
-    <svg className={`h-4.5 w-4.5 ${TONE_TEXT[tone]}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className={`h-4.5 w-4.5 ${TONE_TEXT[tone]}`}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d={path} />
     </svg>
   );
@@ -71,7 +82,10 @@ export default function SaveButton({ autoRefreshes = false, profileActive = fals
 
   const [open, setOpen] = useState(false);
   const [hover, setHover] = useState(false);
-  const [mark, setMark] = useState<{ kind: MarkKind; tone: Tone }>({ kind: 'check', tone: 'success' });
+  const [mark, setMark] = useState<{ kind: MarkKind; tone: Tone }>({
+    kind: 'check',
+    tone: 'success',
+  });
   const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const lastCheckAt = useRef(0);
 
@@ -89,7 +103,10 @@ export default function SaveButton({ autoRefreshes = false, profileActive = fals
   // Explicit save / sync results.
   useEffect(() => {
     if (!status) return;
-    reveal(status.startsWith("Couldn't") ? 'cross' : 'check', status.startsWith("Couldn't") ? 'error' : 'success');
+    reveal(
+      status.startsWith("Couldn't") ? 'cross' : 'check',
+      status.startsWith("Couldn't") ? 'error' : 'success',
+    );
   }, [status]);
 
   // Cloud phase changes (background syncing).
@@ -128,18 +145,38 @@ export default function SaveButton({ autoRefreshes = false, profileActive = fals
 
   // Lasting state, shown as a tint on the circle and icon.
   let tint = { border: 'border-border', text: 'text-ink-soft' };
-  if (linked && cloud.phase === 'needs-auth') tint = { border: 'border-warning', text: 'text-warning' };
+  if (linked && cloud.phase === 'needs-auth')
+    tint = { border: 'border-warning', text: 'text-warning' };
   else if (linked && cloud.phase === 'error') tint = { border: 'border-error', text: 'text-error' };
-  else if (linked && cloud.phase === 'offline') tint = { border: 'border-border', text: 'text-ink-faint' };
+  else if (linked && cloud.phase === 'offline')
+    tint = { border: 'border-border', text: 'text-ink-faint' };
   else if (!linked && dirty) tint = { border: 'border-vocab', text: 'text-vocab' };
   if (hover) tint = { border: 'border-success', text: 'text-success' };
 
   const icon: ReactNode = linked ? (
-    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className="h-5 w-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
     </svg>
   ) : (
-    <svg className="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className="h-4.5 w-4.5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
       <path d="M17 21v-8H7v8M7 3v5h8"></path>
     </svg>
@@ -148,7 +185,9 @@ export default function SaveButton({ autoRefreshes = false, profileActive = fals
   return (
     <div className="relative flex items-center">
       {overlay}
-      {linked && <CloudToast status={cloud} onSync={() => void save()} autoRefreshes={autoRefreshes} />}
+      {linked && (
+        <CloudToast status={cloud} onSync={() => void save()} autoRefreshes={autoRefreshes} />
+      )}
 
       {/* The save circle's outline. At rest it sits exactly behind the save icon;
           while revealing it stretches right to wrap the avatar as well. */}
@@ -171,9 +210,16 @@ export default function SaveButton({ autoRefreshes = false, profileActive = fals
         aria-label={label}
         className={`relative flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-pill transition-colors duration-300 max-[374px]:h-8 max-[374px]:w-8 sm:h-10 sm:w-10 ${tint.text}`}
       >
-        <span className={`flex transition-[opacity,transform] duration-200 motion-reduce:transition-none ${open ? 'max-sm:scale-50 max-sm:opacity-0' : ''}`}>{icon}</span>
+        <span
+          className={`flex transition-[opacity,transform] duration-200 motion-reduce:transition-none ${open ? 'max-sm:scale-50 max-sm:opacity-0' : ''}`}
+        >
+          {icon}
+        </span>
         {/* Phones: the mark takes the icon's place. */}
-        <span aria-hidden="true" className={`absolute inset-0 flex items-center justify-center transition-[opacity,transform] motion-reduce:transition-none sm:hidden ${EASE} ${markMotion(open)}`}>
+        <span
+          aria-hidden="true"
+          className={`absolute inset-0 flex items-center justify-center transition-[opacity,transform] motion-reduce:transition-none sm:hidden ${EASE} ${markMotion(open)}`}
+        >
           <Mark kind={mark.kind} tone={mark.tone} />
         </span>
       </button>
@@ -187,7 +233,9 @@ export default function SaveButton({ autoRefreshes = false, profileActive = fals
           open ? 'w-7 delay-0' : 'w-0 delay-[140ms]',
         ].join(' ')}
       >
-        <span className={`flex transition-[opacity,transform] motion-reduce:transition-none ${EASE} ${markMotion(open)}`}>
+        <span
+          className={`flex transition-[opacity,transform] motion-reduce:transition-none ${EASE} ${markMotion(open)}`}
+        >
           <Mark kind={mark.kind} tone={mark.tone} />
         </span>
       </span>

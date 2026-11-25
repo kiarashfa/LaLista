@@ -1,5 +1,9 @@
 /** The three free-text exercise types, all built on TextAnswerForm (tilde-forgiving). */
-import { gradeErrorCorrection, gradeFillBlank, gradeSentenceTransformation } from '../../lib/grading/graders';
+import {
+  gradeErrorCorrection,
+  gradeFillBlank,
+  gradeSentenceTransformation,
+} from '../../lib/grading/graders';
 import type {
   ErrorCorrectionExercise,
   FillBlankExercise,
@@ -7,7 +11,13 @@ import type {
 } from '../../types/exercises';
 import { TextAnswerForm } from './TextAnswerForm';
 
-export function FillBlank({ exercise, onGraded }: { exercise: FillBlankExercise; onGraded: (c: boolean) => void }) {
+export function FillBlank({
+  exercise,
+  onGraded,
+}: {
+  exercise: FillBlankExercise;
+  onGraded: (c: boolean) => void;
+}) {
   return (
     <TextAnswerForm
       placeholder="Fill in the blank…"
@@ -18,7 +28,13 @@ export function FillBlank({ exercise, onGraded }: { exercise: FillBlankExercise;
   );
 }
 
-export function ErrorCorrection({ exercise, onGraded }: { exercise: ErrorCorrectionExercise; onGraded: (c: boolean) => void }) {
+export function ErrorCorrection({
+  exercise,
+  onGraded,
+}: {
+  exercise: ErrorCorrectionExercise;
+  onGraded: (c: boolean) => void;
+}) {
   return (
     <div>
       <p className="mb-4 rounded-md bg-error-bg px-4 py-3 text-center text-lg font-semibold text-error line-through decoration-error/40">
@@ -43,8 +59,12 @@ export function SentenceTransformation({
 }) {
   return (
     <div>
-      <p className="mb-1 rounded-md bg-surface-sunken px-4 py-3 text-center text-lg font-semibold text-ink">{exercise.originalSentence}</p>
-      <p className="mb-4 text-center text-sm font-semibold tracking-wide text-grammar uppercase">→ {exercise.instruction}</p>
+      <p className="mb-1 rounded-md bg-surface-sunken px-4 py-3 text-center text-lg font-semibold text-ink">
+        {exercise.originalSentence}
+      </p>
+      <p className="mb-4 text-center text-sm font-semibold tracking-wide text-grammar uppercase">
+        → {exercise.instruction}
+      </p>
       <TextAnswerForm
         placeholder="Type the transformed sentence…"
         grade={(a) => gradeSentenceTransformation(exercise, a)}

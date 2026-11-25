@@ -54,14 +54,22 @@ export function buildPool(
   poolKind: PoolKind,
 ): Word[] {
   const inScope = scope === 'all' ? words : words.filter((w) => w.group === scope);
-  if (scope !== 'all' && poolKind === 'all') return inScope.filter((w) => isEligible(progress[w.id]));
+  if (scope !== 'all' && poolKind === 'all')
+    return inScope.filter((w) => isEligible(progress[w.id]));
   return inScope.filter((w) => isMastered(progress[w.id]));
 }
 
 // ---------- ModePicker ----------
 
-export function ModePicker({ modes, onChange }: { modes: QuizMode[]; onChange: (modes: QuizMode[]) => void }) {
-  const toggle = (m: QuizMode) => onChange(modes.includes(m) ? modes.filter((x) => x !== m) : [...modes, m]);
+export function ModePicker({
+  modes,
+  onChange,
+}: {
+  modes: QuizMode[];
+  onChange: (modes: QuizMode[]) => void;
+}) {
+  const toggle = (m: QuizMode) =>
+    onChange(modes.includes(m) ? modes.filter((x) => x !== m) : [...modes, m]);
   return (
     <div className="grid gap-2 sm:grid-cols-2">
       {ALL_MODES.map((m) => {
@@ -102,7 +110,14 @@ interface ScopeProps {
   onPoolKind: (kind: PoolKind) => void;
 }
 
-export function ScopePicker({ groups, masteredTotal, scope, poolKind, onScope, onPoolKind }: ScopeProps) {
+export function ScopePicker({
+  groups,
+  masteredTotal,
+  scope,
+  poolKind,
+  onScope,
+  onPoolKind,
+}: ScopeProps) {
   const group = scope === 'all' ? null : (groups.find((g) => g.slug === scope) ?? null);
   return (
     <div className="grid gap-2">
@@ -114,12 +129,16 @@ export function ScopePicker({ groups, masteredTotal, scope, poolKind, onScope, o
       >
         <span>
           <span className="font-bold text-ink">All Mastered words</span>
-          <span className="mt-0.5 block text-xs text-ink-soft">Everything you've mastered, across every group.</span>
+          <span className="mt-0.5 block text-xs text-ink-soft">
+            Everything you've mastered, across every group.
+          </span>
         </span>
         <span className="shrink-0 text-sm font-bold text-ink-soft">{masteredTotal}</span>
       </button>
 
-      <div className={`rounded-md border-2 p-3 ${group ? 'border-vocab bg-vocab-soft' : 'border-border'}`}>
+      <div
+        className={`rounded-md border-2 p-3 ${group ? 'border-vocab bg-vocab-soft' : 'border-border'}`}
+      >
         <label className="block font-bold text-ink" htmlFor="scope-group">
           One topic group
         </label>

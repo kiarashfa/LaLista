@@ -61,9 +61,7 @@ function cellText(value: CellValue): string {
 /** Text of a cell with bold rich-text runs wrapped in **markers** (the Example column bolds the target word). */
 function cellMarkedText(value: CellValue): string {
   if (value != null && typeof value === 'object' && 'richText' in value) {
-    return value.richText
-      .map((run) => (run.bold ? `**${run.text}**` : run.text))
-      .join('');
+    return value.richText.map((run) => (run.bold ? `**${run.text}**` : run.text)).join('');
   }
   return cellText(value);
 }
@@ -76,10 +74,17 @@ async function main() {
   // --- Manifest: id → group slug (and sanity data for the validator) ---
   const manifestRows = parseCsvRecords(readFileSync(MANIFEST, 'utf8'));
   const manifestById = new Map(manifestRows.map((r) => [r.ID, r]));
-  if (manifestById.size !== manifestRows.length) fail('manifest', 'duplicate IDs in audio-manifest.csv');
+  if (manifestById.size !== manifestRows.length)
+    fail('manifest', 'duplicate IDs in audio-manifest.csv');
 
-  const manualRelated = JSON.parse(readFileSync(MANUAL_RELATED, 'utf8')) as Record<string, string[]>;
-  const disambiguationNotes = JSON.parse(readFileSync(DISAMBIGUATION_NOTES, 'utf8')) as Record<string, string>;
+  const manualRelated = JSON.parse(readFileSync(MANUAL_RELATED, 'utf8')) as Record<
+    string,
+    string[]
+  >;
+  const disambiguationNotes = JSON.parse(readFileSync(DISAMBIGUATION_NOTES, 'utf8')) as Record<
+    string,
+    string
+  >;
 
   // --- Workbook ---
   const sheets = readWorkbook(WORKBOOK);
@@ -118,11 +123,16 @@ async function main() {
       if (!(genderRaw in GENDER_MAP)) fail(ctx, `unknown Gender value "${genderRaw}"`);
       if (!CEFR_LEVELS.has(cefr)) fail(ctx, `unknown CEFR Level "${cefr}"`);
       if (!example) fail(ctx, 'empty Example');
-      if (phonetics && !/^\/.*\/$/.test(phonetics)) fail(ctx, `Phonetics not slash-delimited: "${phonetics}"`);
+      if (phonetics && !/^\/.*\/$/.test(phonetics))
+        fail(ctx, `Phonetics not slash-delimited: "${phonetics}"`);
 
-      const manifest = manifestById.get(id) ?? fail(ctx, `id "${id}" missing from audio-manifest.csv`);
+      const manifest =
+        manifestById.get(id) ?? fail(ctx, `id "${id}" missing from audio-manifest.csv`);
       if (manifest.Spanish !== spanish)
-        fail(ctx, `Spanish mismatch vs manifest: workbook "${spanish}" / manifest "${manifest.Spanish}"`);
+        fail(
+          ctx,
+          `Spanish mismatch vs manifest: workbook "${spanish}" / manifest "${manifest.Spanish}"`,
+        );
       groupSlugs.add(manifest.Group);
 
       // Disk is the truth for audio existence; _3 (TTS) is guaranteed for every word.
@@ -152,7 +162,10 @@ async function main() {
     });
 
     if (groupSlugs.size !== 1)
-      fail(sheet.name, `expected exactly one group slug per sheet, got: ${[...groupSlugs].join(', ')}`);
+      fail(
+        sheet.name,
+        `expected exactly one group slug per sheet, got: ${[...groupSlugs].join(', ')}`,
+      );
     groups.push({ slug: [...groupSlugs][0], title: sheet.name, count });
   }
 

@@ -11,7 +11,13 @@ interface Placed {
   bankIndex: number;
 }
 
-export function SentenceReorder({ exercise, onGraded }: { exercise: Ex; onGraded: (correct: boolean) => void }) {
+export function SentenceReorder({
+  exercise,
+  onGraded,
+}: {
+  exercise: Ex;
+  onGraded: (correct: boolean) => void;
+}) {
   const bank = useMemo(() => shuffleAvoiding(exercise.words, exercise.correctOrder), [exercise]);
   const [placed, setPlaced] = useState<Placed[]>([]);
   const [result, setResult] = useState<null | boolean>(null);
@@ -21,7 +27,10 @@ export function SentenceReorder({ exercise, onGraded }: { exercise: Ex; onGraded
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (answered || placed.length !== bank.length) return;
-    const correct = gradeSentenceReorder(exercise, placed.map((p) => p.word));
+    const correct = gradeSentenceReorder(
+      exercise,
+      placed.map((p) => p.word),
+    );
     setResult(correct);
     onGraded(correct);
   };
@@ -31,11 +40,17 @@ export function SentenceReorder({ exercise, onGraded }: { exercise: Ex; onGraded
       <div
         className={[
           'mb-4 flex min-h-14 flex-wrap items-center gap-2 rounded-md border-2 border-dashed px-3 py-2.5',
-          result === true ? 'border-success bg-success-bg' : result === false ? 'border-error bg-error-bg' : 'border-border bg-surface-sunken',
+          result === true
+            ? 'border-success bg-success-bg'
+            : result === false
+              ? 'border-error bg-error-bg'
+              : 'border-border bg-surface-sunken',
         ].join(' ')}
         aria-label="Your sentence"
       >
-        {placed.length === 0 && <span className="text-sm text-ink-faint">Tap the words below in order…</span>}
+        {placed.length === 0 && (
+          <span className="text-sm text-ink-faint">Tap the words below in order…</span>
+        )}
         {placed.map((p, i) => (
           <button
             key={`${p.bankIndex}-${i}`}
@@ -44,7 +59,11 @@ export function SentenceReorder({ exercise, onGraded }: { exercise: Ex; onGraded
             onClick={() => setPlaced((cur) => cur.filter((_, j) => j !== i))}
             className={[
               'cursor-pointer rounded-sm border px-3 py-1.5 font-semibold',
-              result === true ? 'border-success text-success' : result === false ? 'border-error text-error' : 'border-border bg-surface-raised text-ink hover:border-error',
+              result === true
+                ? 'border-success text-success'
+                : result === false
+                  ? 'border-error text-error'
+                  : 'border-border bg-surface-raised text-ink hover:border-error',
             ].join(' ')}
           >
             {p.word}

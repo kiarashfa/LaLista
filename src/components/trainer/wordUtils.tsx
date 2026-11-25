@@ -6,7 +6,9 @@ import type { Word } from '../../types/word';
 
 /** Renders the workbook's **bold** markers in an example sentence. */
 export function renderExample(example: string): ReactNode[] {
-  return example.split('**').map((part, i) => (i % 2 === 1 ? <b key={i}>{part}</b> : <span key={i}>{part}</span>));
+  return example
+    .split('**')
+    .map((part, i) => (i % 2 === 1 ? <b key={i}>{part}</b> : <span key={i}>{part}</span>));
 }
 
 export const POS_LABEL: Record<Word['partOfSpeech'], string> = {
@@ -95,10 +97,18 @@ export function optionFieldFor(mode: QuizMode): 'spanish' | 'english' {
  * or synonym would create a second right answer (critical for listening
  * modes, where e.g. both senses of "claro" sound identical).
  */
-export function buildChoices(word: Word, pool: Word[], count: number, field: 'spanish' | 'english' = 'spanish'): string[] {
+export function buildChoices(
+  word: Word,
+  pool: Word[],
+  count: number,
+  field: 'spanish' | 'english' = 'spanish',
+): string[] {
   const targetEnglish = normalizeEnglish(word.english);
   const usable = pool.filter(
-    (w) => w.id !== word.id && w.spanish !== word.spanish && normalizeEnglish(w.english) !== targetEnglish,
+    (w) =>
+      w.id !== word.id &&
+      w.spanish !== word.spanish &&
+      normalizeEnglish(w.english) !== targetEnglish,
   );
   const samePos = usable.filter((w) => w.partOfSpeech === word.partOfSpeech);
   const rest = usable.filter((w) => w.partOfSpeech !== word.partOfSpeech);

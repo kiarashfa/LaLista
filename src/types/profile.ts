@@ -48,6 +48,10 @@ export type SaveFileError =
   | 'corrupt'; // right format marker but broken contents
 
 export function saveFileName(profileName: string): string {
-  const slug = profileName.trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'profile';
+  const slug =
+    profileName
+      .trim()
+      .replace(/[^\p{L}\p{N}]+/gu, '-')
+      .replace(/^-+|-+$/g, '') || 'profile';
   return `lalista-progress-${slug}.json`;
 }

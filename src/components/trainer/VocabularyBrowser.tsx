@@ -32,7 +32,10 @@ const VIEW_KEY = 'lalista:vocabView';
 export default function VocabularyBrowser({ groups, children }: Props) {
   const [view, setView] = useState<View>('groups');
   const [query, setQuery] = useState('');
-  const [sort, setSort] = useState<{ field: SortField; asc: boolean }>({ field: 'index', asc: true });
+  const [sort, setSort] = useState<{ field: SortField; asc: boolean }>({
+    field: 'index',
+    asc: true,
+  });
 
   useEffect(() => {
     if (localStorage.getItem(VIEW_KEY) === 'index') setView('index');
@@ -57,7 +60,9 @@ export default function VocabularyBrowser({ groups, children }: Props) {
   const header = (field: SortField, label: string) => (
     <button
       type="button"
-      onClick={() => setSort((s) => (s.field === field ? { field, asc: !s.asc } : { field, asc: true }))}
+      onClick={() =>
+        setSort((s) => (s.field === field ? { field, asc: !s.asc } : { field, asc: true }))
+      }
       className={[
         'cursor-pointer text-left text-[0.68rem] font-bold tracking-[0.07em] uppercase',
         sort.field === field ? 'text-vocab' : 'text-ink-faint hover:text-ink',
@@ -98,7 +103,9 @@ export default function VocabularyBrowser({ groups, children }: Props) {
               placeholder="search groups or any word, e.g. “rojo”…"
               className="w-full max-w-[340px] rounded-pill border-[1.5px] border-border bg-surface-raised px-4 py-1.5 text-[0.85rem] text-ink outline-none placeholder:text-ink-faint focus:border-vocab"
             />
-            <span className="ml-auto text-xs text-ink-faint">search looks inside every group's words</span>
+            <span className="ml-auto text-xs text-ink-faint">
+              search looks inside every group's words
+            </span>
           </div>
 
           <div className="grid grid-cols-[56px_minmax(0,1fr)_auto] items-baseline gap-x-4 border-b-2 border-border pb-2 sm:grid-cols-[64px_minmax(0,1fr)_auto]">
@@ -108,7 +115,9 @@ export default function VocabularyBrowser({ groups, children }: Props) {
           </div>
 
           {filtered.length === 0 ? (
-            <p className="py-10 text-center text-sm text-ink-faint">No group contains that. Try another spelling.</p>
+            <p className="py-10 text-center text-sm text-ink-faint">
+              No group contains that. Try another spelling.
+            </p>
           ) : (
             filtered.map((g) => (
               <a
@@ -120,10 +129,14 @@ export default function VocabularyBrowser({ groups, children }: Props) {
                   {g.index}
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate font-bold text-ink group-hover:text-vocab">{g.title}</span>
+                  <span className="block truncate font-bold text-ink group-hover:text-vocab">
+                    {g.title}
+                  </span>
                   <span className="block truncate text-[0.82rem] text-ink-faint">{g.preview}</span>
                 </span>
-                <span className="rounded-pill bg-vocab-soft px-2 py-0.5 text-[0.62rem] font-extrabold text-vocab">{g.count}</span>
+                <span className="rounded-pill bg-vocab-soft px-2 py-0.5 text-[0.62rem] font-extrabold text-vocab">
+                  {g.count}
+                </span>
               </a>
             ))
           )}

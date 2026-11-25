@@ -6,11 +6,35 @@ import type { Avatar } from '../../types/profile';
  * 16 = full rows at both grid widths (4 per row on phones, 8 wider), in
  * themed runs of four: pets & big cats, bears, woodland, playful.
  */
-const EMOJI = ['🐶', '🐱', '🦁', '🐯', '🧸', '🐻', '🐼', '🐨', '🦊', '🦉', '🐸', '🐌', '🐣', '🎃', '🥸', '🤖'];
+const EMOJI = [
+  '🐶',
+  '🐱',
+  '🦁',
+  '🐯',
+  '🧸',
+  '🐻',
+  '🐼',
+  '🐨',
+  '🦊',
+  '🦉',
+  '🐸',
+  '🐌',
+  '🐣',
+  '🎃',
+  '🥸',
+  '🤖',
+];
 
 export function AvatarView({ avatar, size = 48 }: { avatar: Avatar; size?: number }) {
   return avatar.kind === 'photo' ? (
-    <img src={avatar.dataUrl} alt="" width={size} height={size} className="rounded-pill object-cover" style={{ width: size, height: size }} />
+    <img
+      src={avatar.dataUrl}
+      alt=""
+      width={size}
+      height={size}
+      className="rounded-pill object-cover"
+      style={{ width: size, height: size }}
+    />
   ) : (
     <span
       className="flex items-center justify-center rounded-pill bg-surface-sunken"
@@ -22,7 +46,13 @@ export function AvatarView({ avatar, size = 48 }: { avatar: Avatar; size?: numbe
   );
 }
 
-export function AvatarPicker({ value, onChange }: { value: Avatar; onChange: (a: Avatar) => void }) {
+export function AvatarPicker({
+  value,
+  onChange,
+}: {
+  value: Avatar;
+  onChange: (a: Avatar) => void;
+}) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
 
@@ -69,7 +99,9 @@ export function AvatarPicker({ value, onChange }: { value: Avatar; onChange: (a:
             aria-label={`avatar ${e}`}
             className={[
               'flex aspect-square w-full cursor-pointer items-center justify-center rounded-pill border-2 text-xl',
-              value.kind === 'emoji' && value.value === e ? 'border-vocab bg-vocab-soft' : 'border-border bg-surface-raised hover:border-ink-faint',
+              value.kind === 'emoji' && value.value === e
+                ? 'border-vocab bg-vocab-soft'
+                : 'border-border bg-surface-raised hover:border-ink-faint',
             ].join(' ')}
           >
             {e}
@@ -82,13 +114,21 @@ export function AvatarPicker({ value, onChange }: { value: Avatar; onChange: (a:
           onClick={() => fileRef.current?.click()}
           className={[
             'flex h-10 cursor-pointer items-center gap-2 rounded-pill border-2 px-3 text-sm font-semibold',
-            value.kind === 'photo' ? 'border-vocab bg-vocab-soft text-vocab' : 'border-border text-ink-soft hover:border-ink-faint',
+            value.kind === 'photo'
+              ? 'border-vocab bg-vocab-soft text-vocab'
+              : 'border-border text-ink-soft hover:border-ink-faint',
           ].join(' ')}
         >
           {value.kind === 'photo' && <AvatarView avatar={value} size={26} />}
           {value.kind === 'photo' ? 'Change photo' : '📷 Use a photo'}
         </button>
-        <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => onPhoto(e.target.files?.[0])} />
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={(e) => onPhoto(e.target.files?.[0])}
+        />
       </div>
       {photoError && <p className="m-0 mt-2 text-xs text-error">{photoError}</p>}
     </div>

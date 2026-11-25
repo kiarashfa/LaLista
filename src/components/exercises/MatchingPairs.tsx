@@ -16,12 +16,21 @@ import { isMatchingPair } from '../../lib/grading/graders';
 import { shuffle } from '../../lib/shuffle';
 import type { MatchingPairsExercise as Ex } from '../../types/exercises';
 
-export function MatchingPairs({ exercise, onGraded }: { exercise: Ex; onGraded: (correct: boolean) => void }) {
+export function MatchingPairs({
+  exercise,
+  onGraded,
+}: {
+  exercise: Ex;
+  onGraded: (correct: boolean) => void;
+}) {
   const lefts = exercise.pairs.map((p) => p.left);
   // Distinct right values. Fewer distinct than pairs ⇒ repeated categories:
   // each option is reusable and must never lock when matched once.
   const rightsReusable = new Set(exercise.pairs.map((p) => p.right)).size < exercise.pairs.length;
-  const rights = useMemo(() => shuffle([...new Set(exercise.pairs.map((p) => p.right))]), [exercise]);
+  const rights = useMemo(
+    () => shuffle([...new Set(exercise.pairs.map((p) => p.right))]),
+    [exercise],
+  );
   const [selectedLeft, setSelectedLeft] = useState<string | null>(null);
   const [matched, setMatched] = useState<Map<string, string>>(new Map());
   const [flash, setFlash] = useState<{ left: string; right: string } | null>(null);
@@ -43,7 +52,8 @@ export function MatchingPairs({ exercise, onGraded }: { exercise: Ex; onGraded: 
     }
   };
 
-  const cellBase = 'w-full cursor-pointer rounded-md border-2 px-3 py-2.5 text-left font-semibold transition-colors';
+  const cellBase =
+    'w-full cursor-pointer rounded-md border-2 px-3 py-2.5 text-left font-semibold transition-colors';
 
   return (
     <div className="grid grid-cols-2 gap-x-4 gap-y-2">
@@ -104,7 +114,8 @@ export function MatchingPairs({ exercise, onGraded }: { exercise: Ex; onGraded: 
       </div>
       {done && mistakes.current > 0 && (
         <p className="col-span-2 mt-1 text-sm text-ink-soft">
-          All matched, with <b className="text-error">{mistakes.current}</b> {mistakes.current === 1 ? 'mismatch' : 'mismatches'} along the way.
+          All matched, with <b className="text-error">{mistakes.current}</b>{' '}
+          {mistakes.current === 1 ? 'mismatch' : 'mismatches'} along the way.
         </p>
       )}
     </div>

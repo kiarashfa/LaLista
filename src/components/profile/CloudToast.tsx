@@ -19,10 +19,17 @@ interface Props {
 }
 
 function Toast({ children, tone }: { children: React.ReactNode; tone: 'info' | 'warn' | 'error' }) {
-  const border = tone === 'error' ? 'border-error' : tone === 'warn' ? 'border-warning' : 'border-success';
+  const border =
+    tone === 'error' ? 'border-error' : tone === 'warn' ? 'border-warning' : 'border-success';
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4" role="status" aria-live="polite">
-      <div className={`pointer-events-auto flex w-full max-w-[460px] flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border-2 bg-surface-raised px-4 py-3 text-sm shadow-lg ${border}`}>
+    <div
+      className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4"
+      role="status"
+      aria-live="polite"
+    >
+      <div
+        className={`pointer-events-auto flex w-full max-w-[460px] flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border-2 bg-surface-raised px-4 py-3 text-sm shadow-lg ${border}`}
+      >
         {children}
       </div>
     </div>
@@ -56,14 +63,26 @@ export default function CloudToast({ status, onSync, autoRefreshes }: Props) {
     return (
       <Toast tone="info">
         <span className="flex-1 text-ink-soft">
-          ☁ {status.broughtIn === 'merged' ? 'Merged in progress from your other device.' : 'Brought in your latest progress from ' + where + '.'}
+          ☁{' '}
+          {status.broughtIn === 'merged'
+            ? 'Merged in progress from your other device.'
+            : 'Brought in your latest progress from ' + where + '.'}
         </span>
         {!autoRefreshes && (
-          <button type="button" className={`${btn} bg-success text-white`} onClick={() => window.location.reload()}>
+          <button
+            type="button"
+            className={`${btn} bg-success text-white`}
+            onClick={() => window.location.reload()}
+          >
             Refresh page
           </button>
         )}
-        <button type="button" className={`${btn} text-ink-faint hover:text-ink`} onClick={acknowledgeBroughtIn} aria-label="Dismiss">
+        <button
+          type="button"
+          className={`${btn} text-ink-faint hover:text-ink`}
+          onClick={acknowledgeBroughtIn}
+          aria-label="Dismiss"
+        >
           ✕
         </button>
       </Toast>
@@ -82,9 +101,14 @@ export default function CloudToast({ status, onSync, autoRefreshes }: Props) {
     return (
       <Toast tone="warn">
         <span className="min-w-0 flex-1 text-ink-soft">
-          <b className="text-ink">☁ Sync paused.</b> Tap to reconnect {where} and keep your devices in step.
+          <b className="text-ink">☁ Sync paused.</b> Tap to reconnect {where} and keep your devices
+          in step.
         </span>
-        <button type="button" className={`${btn} bg-success text-white hover:opacity-90`} onClick={onSync}>
+        <button
+          type="button"
+          className={`${btn} bg-success text-white hover:opacity-90`}
+          onClick={onSync}
+        >
           Sync now
         </button>
         <button type="button" className={`${btn} text-ink-soft hover:text-ink`} onClick={later}>
@@ -100,10 +124,19 @@ export default function CloudToast({ status, onSync, autoRefreshes }: Props) {
         <span className="min-w-0 flex-1 text-ink-soft">
           <b className="text-error">Couldn't sync with {where}.</b> {status.error}
         </span>
-        <button type="button" className={`${btn} bg-success text-white hover:opacity-90`} onClick={onSync}>
+        <button
+          type="button"
+          className={`${btn} bg-success text-white hover:opacity-90`}
+          onClick={onSync}
+        >
           Retry
         </button>
-        <button type="button" className={`${btn} text-ink-faint hover:text-ink`} onClick={() => setErrorShown(status.error)} aria-label="Dismiss">
+        <button
+          type="button"
+          className={`${btn} text-ink-faint hover:text-ink`}
+          onClick={() => setErrorShown(status.error)}
+          aria-label="Dismiss"
+        >
           ✕
         </button>
       </Toast>

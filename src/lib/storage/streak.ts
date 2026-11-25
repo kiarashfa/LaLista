@@ -31,6 +31,7 @@ export function touchStreak(streak: StreakState, now: number): StreakState {
 /** What the streak is worth right now for display (a missed day shows 0). */
 export function effectiveStreak(streak: StreakState, now: number): number {
   const today = localDateString(now);
-  if (streak.lastActiveDate === today || streak.lastActiveDate === previousDate(today)) return streak.current;
+  if (streak.lastActiveDate === today || streak.lastActiveDate === previousDate(today))
+    return streak.current;
   return 0;
 }

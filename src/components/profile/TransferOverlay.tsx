@@ -71,27 +71,53 @@ export default function TransferOverlay({ mode, busyLabel, done, onFinished }: P
   const accent = mode === 'load' ? 'from-vocab to-gold' : 'from-success to-gold';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface-base/70 p-6 backdrop-blur-[2px]" role="status" aria-live="polite">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-surface-base/70 p-6 backdrop-blur-[2px]"
+      role="status"
+      aria-live="polite"
+    >
       <div className="w-full max-w-[320px] rounded-lg border border-border bg-surface-raised px-8 py-7 text-center shadow-lg">
         {complete ? (
           <p className="m-0 flex items-center justify-center gap-2 text-lg font-bold text-success">
-            <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              className="h-6 w-6"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <path d="M20 6 9 17l-5-5">
-                <animate attributeName="stroke-dasharray" from="0 30" to="30 30" dur="0.3s" fill="freeze" />
+                <animate
+                  attributeName="stroke-dasharray"
+                  from="0 30"
+                  to="30 30"
+                  dur="0.3s"
+                  fill="freeze"
+                />
               </path>
             </svg>
             {LABEL[mode].done}
           </p>
         ) : (
           <>
-            <p className="m-0 text-sm font-semibold text-ink-soft">{busyLabel ?? LABEL[mode].busy}</p>
-            <p className="display-friendly m-0 mt-1 text-4xl font-semibold text-ink tabular-nums">{Math.round(pct)}%</p>
+            <p className="m-0 text-sm font-semibold text-ink-soft">
+              {busyLabel ?? LABEL[mode].busy}
+            </p>
+            <p className="display-friendly m-0 mt-1 text-4xl font-semibold text-ink tabular-nums">
+              {Math.round(pct)}%
+            </p>
           </>
         )}
         <div className="mt-4 h-2 overflow-hidden rounded-pill bg-surface-sunken">
           {/* No CSS transition here: the animation loop already moves the bar every
               frame, and a transition on top made it trail behind the percentage. */}
-          <div className={`h-full rounded-pill bg-gradient-to-r ${accent}`} style={{ width: `${pct}%` }} />
+          <div
+            className={`h-full rounded-pill bg-gradient-to-r ${accent}`}
+            style={{ width: `${pct}%` }}
+          />
         </div>
       </div>
     </div>

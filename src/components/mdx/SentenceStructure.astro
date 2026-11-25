@@ -21,17 +21,22 @@ const ROLE_STYLES: Record<Role, string> = {
 };
 
 for (const part of parts ?? []) {
-  if (!(part.role in ROLE_STYLES)) throw new Error(`<SentenceStructure> unknown role "${part.role}"`);
+  if (!(part.role in ROLE_STYLES))
+    throw new Error(`<SentenceStructure> unknown role "${part.role}"`);
 }
 ---
 
 <figure class="my-7 flex flex-wrap items-start gap-2">
-  {
-    parts.map((part) => (
-      <span class="flex flex-col items-center gap-1">
-        <span class:list={['rounded-sm px-3 py-1.5 text-[1.02rem] font-semibold', ROLE_STYLES[part.role]]}>{part.text}</span>
-        <span class="text-[0.65rem] font-semibold tracking-wider text-ink-faint uppercase select-none">{part.role}</span>
+  {parts.map((part) => (
+    <span class="flex flex-col items-center gap-1">
+      <span
+        class:list={['rounded-sm px-3 py-1.5 text-[1.02rem] font-semibold', ROLE_STYLES[part.role]]}
+      >
+        {part.text}
       </span>
-    ))
-  }
+      <span class="text-[0.65rem] font-semibold tracking-wider text-ink-faint uppercase select-none">
+        {part.role}
+      </span>
+    </span>
+  ))}
 </figure>

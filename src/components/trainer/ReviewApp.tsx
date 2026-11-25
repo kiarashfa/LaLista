@@ -8,13 +8,26 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { shuffle } from '../../lib/shuffle';
-import { getAllWordProgress, getProfile, refreshReinforced, touchPracticeActivity } from '../../lib/storage/session';
+import {
+  getAllWordProgress,
+  getProfile,
+  refreshReinforced,
+  touchPracticeActivity,
+} from '../../lib/storage/session';
 import type { VocabWordProgress } from '../../types/progress';
 import type { Word } from '../../types/word';
 import words from '../../content/vocabulary/words.json';
 import groups from '../../content/vocabulary/groups.json';
 import { assignModes, loadStoredModes, modesSummary, storeModes, type QuizMode } from './wordUtils';
-import { buildPool, groupOptionsFor, masteredCount, ModePicker, ScopePicker, type PoolKind, type Scope } from './setupControls';
+import {
+  buildPool,
+  groupOptionsFor,
+  masteredCount,
+  ModePicker,
+  ScopePicker,
+  type PoolKind,
+  type Scope,
+} from './setupControls';
 import { QuizCard } from './QuizCard';
 import SaveNudge from '../profile/SaveNudge';
 
@@ -56,7 +69,10 @@ export default function ReviewApp({ vocabularyUrl }: { vocabularyUrl: string }) 
 
   const groupOptions = useMemo(() => groupOptionsFor(ALL_WORDS, groups, progress), [progress]);
   const masteredTotal = useMemo(() => masteredCount(ALL_WORDS, progress), [progress]);
-  const poolCount = useMemo(() => buildPool(ALL_WORDS, progress, scope, poolKind).length, [progress, scope, poolKind]);
+  const poolCount = useMemo(
+    () => buildPool(ALL_WORDS, progress, scope, poolKind).length,
+    [progress, scope, poolKind],
+  );
 
   const scopeLabel =
     scope === 'all'
@@ -84,12 +100,14 @@ export default function ReviewApp({ vocabularyUrl }: { vocabularyUrl: string }) 
     return (
       <div className="rounded-lg border border-border bg-surface-raised px-6 py-8 shadow-md sm:px-8">
         <h2 className="m-0 text-center text-xl font-bold text-ink">Set up your review</h2>
-        <p className="m-0 mt-1 text-center text-sm text-ink-soft">Stages never change here. This only keeps words bright.</p>
+        <p className="m-0 mt-1 text-center text-sm text-ink-soft">
+          Stages never change here. This only keeps words bright.
+        </p>
 
         {masteredTotal === 0 && (
           <p className="mt-4 mb-0 rounded-md border border-gold bg-gold-bg px-4 py-3 text-sm leading-relaxed text-ink-soft">
-            🌱 You haven't Mastered any words yet, so the usual pool is empty. Pick a topic group below and choose{' '}
-            <b>Every word</b> to practice it anyway, or{' '}
+            🌱 You haven't Mastered any words yet, so the usual pool is empty. Pick a topic group
+            below and choose <b>Every word</b> to practice it anyway, or{' '}
             <a href={vocabularyUrl} className="font-semibold text-ink underline">
               master some in Group Study
             </a>{' '}
@@ -97,7 +115,9 @@ export default function ReviewApp({ vocabularyUrl }: { vocabularyUrl: string }) 
           </p>
         )}
 
-        <p className="mt-5 mb-2 text-xs font-bold tracking-widest text-ink-faint uppercase">Which words</p>
+        <p className="mt-5 mb-2 text-xs font-bold tracking-widest text-ink-faint uppercase">
+          Which words
+        </p>
         <ScopePicker
           groups={groupOptions}
           masteredTotal={masteredTotal}
@@ -107,7 +127,9 @@ export default function ReviewApp({ vocabularyUrl }: { vocabularyUrl: string }) 
           onPoolKind={setPoolKind}
         />
 
-        <p className="mt-5 mb-2 text-xs font-bold tracking-widest text-ink-faint uppercase">Directions: mix any</p>
+        <p className="mt-5 mb-2 text-xs font-bold tracking-widest text-ink-faint uppercase">
+          Directions: mix any
+        </p>
         <ModePicker modes={modes} onChange={pickModes} />
 
         <div className="mt-6 text-center">
@@ -134,10 +156,13 @@ export default function ReviewApp({ vocabularyUrl }: { vocabularyUrl: string }) 
   if (phase === 'done' || index >= pool.length) {
     return (
       <div className="rounded-lg border border-border bg-surface-raised px-8 py-10 text-center shadow-md">
-        <p className="m-0 text-4xl" aria-hidden="true">✨</p>
+        <p className="m-0 text-4xl" aria-hidden="true">
+          ✨
+        </p>
         <h2 className="mt-3 mb-1 text-xl font-bold text-ink">All bright again</h2>
         <p className="m-0 text-sm text-ink-soft">
-          {correctCount} of {pool.length} correct · {modesSummary(modes)} · {scopeLabel}. Stages untouched, as always.
+          {correctCount} of {pool.length} correct · {modesSummary(modes)} · {scopeLabel}. Stages
+          untouched, as always.
         </p>
         <SaveNudge />
         <div className="mt-5 flex flex-wrap justify-center gap-3">
@@ -155,7 +180,10 @@ export default function ReviewApp({ vocabularyUrl }: { vocabularyUrl: string }) 
           >
             Change setup
           </button>
-          <a href={vocabularyUrl} className="rounded-pill bg-vocab px-5 py-2.5 text-sm font-bold text-white no-underline hover:bg-vocab-hover">
+          <a
+            href={vocabularyUrl}
+            className="rounded-pill bg-vocab px-5 py-2.5 text-sm font-bold text-white no-underline hover:bg-vocab-hover"
+          >
             Done
           </a>
         </div>

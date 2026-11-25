@@ -4,7 +4,14 @@
  * multiple-choice, error-correction and gender-agreement.
  */
 
-export const BOOT_PRONOUNS = ['yo', 'tú', 'él/ella/usted', 'nosotros', 'vosotros', 'ellos/ellas/ustedes'] as const;
+export const BOOT_PRONOUNS = [
+  'yo',
+  'tú',
+  'él/ella/usted',
+  'nosotros',
+  'vosotros',
+  'ellos/ellas/ustedes',
+] as const;
 export type BootPronoun = (typeof BOOT_PRONOUNS)[number];
 
 interface ExerciseBase {

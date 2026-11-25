@@ -39,10 +39,22 @@ describe('streak', () => {
 function demoState(): SessionState {
   return {
     schemaVersion: 1,
-    profile: { name: 'Kia', avatar: { kind: 'emoji', value: '🦊' }, createdAt: new Date(NOON).toISOString() },
+    profile: {
+      name: 'Kia',
+      avatar: { kind: 'emoji', value: '🦊' },
+      createdAt: new Date(NOON).toISOString(),
+    },
     grammar: { 'lesson-22': { readAt: 'x', best: { correct: 7, total: 9, at: 'y' }, attempts: 2 } },
     vocabulary: {
-      colors_rojo: { stage: 6, lastReinforced: NOON, dueAt: NOON, misses: 0, difficult: false, excluded: false, note: 'red like a rojo rose' },
+      colors_rojo: {
+        stage: 6,
+        lastReinforced: NOON,
+        dueAt: NOON,
+        misses: 0,
+        difficult: false,
+        excluded: false,
+        note: 'red like a rojo rose',
+      },
     },
     testScores: { allTime: { score: 5, at: 'z' }, today: null },
     streak: { current: 3, longest: 5, lastActiveDate: '2026-07-18' },

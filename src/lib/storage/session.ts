@@ -7,7 +7,13 @@ import type { GrammarLessonProgress, SessionState, VocabWordProgress } from '../
 import { EMPTY_LESSON_PROGRESS, newWordProgress } from '../../types/progress';
 import type { ProfileInfo, SaveFile } from '../../types/profile';
 import { nextDueAt } from '../srs/scheduling';
-import { DIFFICULT_MISS_THRESHOLD, MASTERED, stageAfterCorrect, stageAfterWrong, type Stage } from '../srs/stages';
+import {
+  DIFFICULT_MISS_THRESHOLD,
+  MASTERED,
+  stageAfterCorrect,
+  stageAfterWrong,
+  type Stage,
+} from '../srs/stages';
 import { sessionFromSaveFile } from './saveFile';
 import { emptyStreak, touchStreak } from './streak';
 
@@ -182,17 +188,26 @@ function withWord(
 }
 
 /** GROUP STUDY answer — the only path that changes stage. */
-export function applyGroupStudyAnswer(wordId: string, correct: boolean, now = Date.now()): VocabWordProgress {
-  return withWord(wordId, now, (p) => {
-    const stage = p.stage as Stage;
-    p.stage = correct ? stageAfterCorrect(stage) : stageAfterWrong(stage);
-    if (!correct) {
-      p.misses += 1;
-      if (p.misses >= DIFFICULT_MISS_THRESHOLD) p.difficult = true;
-    }
-    p.lastReinforced = now;
-    p.dueAt = nextDueAt(p.stage as Stage, now, p.difficult);
-  }, { activity: true });
+export function applyGroupStudyAnswer(
+  wordId: string,
+  correct: boolean,
+  now = Date.now(),
+): VocabWordProgress {
+  return withWord(
+    wordId,
+    now,
+    (p) => {
+      const stage = p.stage as Stage;
+      p.stage = correct ? stageAfterCorrect(stage) : stageAfterWrong(stage);
+      if (!correct) {
+        p.misses += 1;
+        if (p.misses >= DIFFICULT_MISS_THRESHOLD) p.difficult = true;
+      }
+      p.lastReinforced = now;
+      p.dueAt = nextDueAt(p.stage as Stage, now, p.difficult);
+    },
+    { activity: true },
+  );
 }
 
 /** Skip: resurfaces like a miss but NO difficult-bucket strike. */
@@ -244,9 +259,14 @@ export function markKnown(wordId: string, now = Date.now()): VocabWordProgress {
 
 /** Review/Test exposure — refreshes brightness only, never touches stage. */
 export function refreshReinforced(wordId: string, now = Date.now()): VocabWordProgress {
-  return withWord(wordId, now, (p) => {
-    p.lastReinforced = now;
-  }, { activity: true });
+  return withWord(
+    wordId,
+    now,
+    (p) => {
+      p.lastReinforced = now;
+    },
+    { activity: true },
+  );
 }
 
 /**
@@ -268,7 +288,10 @@ export function setWordNote(wordId: string, note: string, now = Date.now()): Voc
 }
 
 /** Records a Test score; returns which boards it beat (all-time + today). */
-export function recordTestScore(score: number, now = Date.now()): { newAllTime: boolean; newToday: boolean } {
+export function recordTestScore(
+  score: number,
+  now = Date.now(),
+): { newAllTime: boolean; newToday: boolean } {
   const date = new Date(now).toISOString().slice(0, 10);
   let newAllTime = false;
   let newToday = false;

@@ -27,7 +27,11 @@ export default function RichTextEditor({ initial, onChange, placeholder, ariaLab
   const editor = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(null);
   const [empty, setEmpty] = useState(() => isRichEmpty(initial));
-  const [active, setActive] = useState<Record<Command, boolean>>({ bold: false, italic: false, underline: false });
+  const [active, setActive] = useState<Record<Command, boolean>>({
+    bold: false,
+    italic: false,
+    underline: false,
+  });
 
   useEffect(() => {
     if (editor.current) editor.current.innerHTML = toEditableHtml(initial);
@@ -70,7 +74,11 @@ export default function RichTextEditor({ initial, onChange, placeholder, ariaLab
 
   return (
     <div className="rounded-md border-2 border-border bg-surface-raised focus-within:border-gold">
-      <div className="flex gap-1 border-b border-border px-2 py-1.5" role="toolbar" aria-label="Text formatting">
+      <div
+        className="flex gap-1 border-b border-border px-2 py-1.5"
+        role="toolbar"
+        aria-label="Text formatting"
+      >
         {BUTTONS.map(({ cmd, label, title, className }) => (
           <button
             key={cmd}
@@ -89,7 +97,10 @@ export default function RichTextEditor({ initial, onChange, placeholder, ariaLab
       </div>
       <div className="relative">
         {empty && (
-          <p className="pointer-events-none absolute top-3 left-4 m-0 pr-4 text-[0.95rem] text-ink-faint" aria-hidden="true">
+          <p
+            className="pointer-events-none absolute top-3 left-4 m-0 pr-4 text-[0.95rem] text-ink-faint"
+            aria-hidden="true"
+          >
             {placeholder}
           </p>
         )}

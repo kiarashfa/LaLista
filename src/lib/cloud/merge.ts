@@ -16,7 +16,12 @@
  * `base` is null when two copies meet for the first time (no common
  * history) — then every difference counts as changed on both sides.
  */
-import type { GrammarLessonProgress, SessionState, TestScores, VocabWordProgress } from '../../types/progress';
+import type {
+  GrammarLessonProgress,
+  SessionState,
+  TestScores,
+  VocabWordProgress,
+} from '../../types/progress';
 import type { StreakState } from '../../types/profile';
 import { isRichEmpty, toEditableHtml } from '../richtext';
 
@@ -39,7 +44,13 @@ export function deepEqual(a: Json, b: Json): boolean {
 }
 
 /** Generic three-way pick; `both` resolves a true conflict. */
-function pick<T>(base: T | undefined, local: T, remote: T, both: (l: T, r: T, b: T | undefined) => T, hasBase: boolean): T {
+function pick<T>(
+  base: T | undefined,
+  local: T,
+  remote: T,
+  both: (l: T, r: T, b: T | undefined) => T,
+  hasBase: boolean,
+): T {
   if (deepEqual(local, remote)) return local;
   if (hasBase && deepEqual(local, base)) return remote;
   if (hasBase && deepEqual(remote, base)) return local;
@@ -58,14 +69,27 @@ function mergeRecord<T>(
     const l = local[key];
     const r = remote[key];
     const b = base?.[key];
-    const merged = pick<T | undefined>(b, l, r, (lv, rv, bv) => (lv === undefined ? rv : rv === undefined ? lv : both(lv, rv, bv)), hasBase);
+    const merged = pick<T | undefined>(
+      b,
+      l,
+      r,
+      (lv, rv, bv) => (lv === undefined ? rv : rv === undefined ? lv : both(lv, rv, bv)),
+      hasBase,
+    );
     if (merged !== undefined) out[key] = merged;
   }
   return out;
 }
 
-function mergeWord(l: VocabWordProgress, r: VocabWordProgress, b: VocabWordProgress | undefined): VocabWordProgress {
-  const lWins = l.lastReinforced !== r.lastReinforced ? l.lastReinforced > r.lastReinforced : l.stage >= r.stage;
+function mergeWord(
+  l: VocabWordProgress,
+  r: VocabWordProgress,
+  b: VocabWordProgress | undefined,
+): VocabWordProgress {
+  const lWins =
+    l.lastReinforced !== r.lastReinforced
+      ? l.lastReinforced > r.lastReinforced
+      : l.stage >= r.stage;
   const [winner, other] = lWins ? [l, r] : [r, l];
   if (!b) return winner;
   // Personal choices (note, exclusion) don't count as study, so keep an
@@ -75,7 +99,8 @@ function mergeWord(l: VocabWordProgress, r: VocabWordProgress, b: VocabWordProgr
     if (other.note === undefined) delete out.note;
     else out.note = other.note;
   }
-  if (winner.excluded === b.excluded && other.excluded !== b.excluded) out.excluded = other.excluded;
+  if (winner.excluded === b.excluded && other.excluded !== b.excluded)
+    out.excluded = other.excluded;
   return out;
 }
 
@@ -85,17 +110,30 @@ function earliest(a: string | null, b: string | null): string | null {
   return a < b ? a : b;
 }
 
-function mergeLesson(l: GrammarLessonProgress, r: GrammarLessonProgress, b: GrammarLessonProgress | undefined): GrammarLessonProgress {
+function mergeLesson(
+  l: GrammarLessonProgress,
+  r: GrammarLessonProgress,
+  b: GrammarLessonProgress | undefined,
+): GrammarLessonProgress {
   let best = l.best ?? r.best;
-  if (l.best && r.best) best = r.best.correct / r.best.total > l.best.correct / l.best.total ? r.best : l.best;
+  if (l.best && r.best)
+    best = r.best.correct / r.best.total > l.best.correct / l.best.total ? r.best : l.best;
   // Attempts made on each side since the base add up; without a base the
   // overlap is unknown, so the larger count is the honest lower bound.
-  const attempts = b ? Math.max(0, l.attempts + r.attempts - b.attempts) : Math.max(l.attempts, r.attempts);
+  const attempts = b
+    ? Math.max(0, l.attempts + r.attempts - b.attempts)
+    : Math.max(l.attempts, r.attempts);
   return { readAt: earliest(l.readAt, r.readAt), best, attempts };
 }
 
 function mergeTestScores(l: TestScores, r: TestScores): TestScores {
-  const allTime = !l.allTime ? r.allTime : !r.allTime ? l.allTime : r.allTime.score > l.allTime.score ? r.allTime : l.allTime;
+  const allTime = !l.allTime
+    ? r.allTime
+    : !r.allTime
+      ? l.allTime
+      : r.allTime.score > l.allTime.score
+        ? r.allTime
+        : l.allTime;
   let today = l.today ?? r.today;
   if (l.today && r.today) {
     if (l.today.date !== r.today.date) today = l.today.date > r.today.date ? l.today : r.today;
@@ -120,7 +158,11 @@ function mergeNotes(l: string, r: string): string {
   return `${toEditableHtml(l)}${NOTE_MERGE_DIVIDER}${toEditableHtml(r)}`;
 }
 
-export function mergeSessions(base: SessionState | null, local: SessionState, remote: SessionState): SessionState {
+export function mergeSessions(
+  base: SessionState | null,
+  local: SessionState,
+  remote: SessionState,
+): SessionState {
   const has = base !== null;
   return {
     schemaVersion: 1,
@@ -130,6 +172,12 @@ export function mergeSessions(base: SessionState | null, local: SessionState, re
     testScores: mergeTestScores(local.testScores, remote.testScores),
     streak: pick(base?.streak, local.streak, remote.streak, mergeStreak, has),
     notepad: pick(base?.notepad, local.notepad, remote.notepad, mergeNotes, has),
-    grammarNotepad: pick(base?.grammarNotepad, local.grammarNotepad, remote.grammarNotepad, mergeNotes, has),
+    grammarNotepad: pick(
+      base?.grammarNotepad,
+      local.grammarNotepad,
+      remote.grammarNotepad,
+      mergeNotes,
+      has,
+    ),
   };
 }

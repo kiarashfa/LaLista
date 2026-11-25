@@ -115,14 +115,25 @@ function getTokenClient(oauth2: GoogleOAuth2): TokenClient {
       pending = null;
       if (!settle) return;
       if (response.error || !response.access_token) {
-        settle.reject(response.error === 'access_denied' ? new CloudCancelledError() : new Error(response.error_description ?? 'Google sign-in failed'));
+        settle.reject(
+          response.error === 'access_denied'
+            ? new CloudCancelledError()
+            : new Error(response.error_description ?? 'Google sign-in failed'),
+        );
         return;
       }
       if (!oauth2.hasGrantedAllScopes(response, SCOPE)) {
-        settle.reject(new CloudCancelledError('LaLista needs permission to keep its save file in your Drive. Please tick that box.'));
+        settle.reject(
+          new CloudCancelledError(
+            'LaLista needs permission to keep its save file in your Drive. Please tick that box.',
+          ),
+        );
         return;
       }
-      const stored: StoredToken = { token: response.access_token, expiresAt: Date.now() + Number(response.expires_in ?? 3600) * 1000 };
+      const stored: StoredToken = {
+        token: response.access_token,
+        expiresAt: Date.now() + Number(response.expires_in ?? 3600) * 1000,
+      };
       localStorage.setItem(TOKEN_KEY, JSON.stringify(stored));
       settle.resolve();
     },
@@ -130,7 +141,12 @@ function getTokenClient(oauth2: GoogleOAuth2): TokenClient {
       const settle = pending;
       pending = null;
       if (!settle) return;
-      if (error.type === 'popup_failed_to_open') settle.reject(new Error('Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.'));
+      if (error.type === 'popup_failed_to_open')
+        settle.reject(
+          new Error(
+            'Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.',
+          ),
+        );
       else settle.reject(new CloudCancelledError());
     },
   });
@@ -142,7 +158,10 @@ function getTokenClient(oauth2: GoogleOAuth2): TokenClient {
 async function api(url: string, init: RequestInit = {}): Promise<Response> {
   const token = readToken();
   if (!token) throw new CloudAuthError();
-  const res = await fetch(url, { ...init, headers: { ...init.headers, Authorization: `Bearer ${token}` } });
+  const res = await fetch(url, {
+    ...init,
+    headers: { ...init.headers, Authorization: `Bearer ${token}` },
+  });
   if (res.status === 401) {
     forgetToken();
     throw new CloudAuthError();
@@ -187,7 +206,10 @@ export const googleDrive: CloudProvider = {
     await new Promise<void>((resolve, reject) => {
       pending?.reject(new CloudCancelledError());
       pending = { resolve, reject };
-      getTokenClient(oauth2).requestAccessToken({ prompt: '', ...(accountHint ? { login_hint: accountHint } : {}) });
+      getTokenClient(oauth2).requestAccessToken({
+        prompt: '',
+        ...(accountHint ? { login_hint: accountHint } : {}),
+      });
     });
     return accountEmail();
   },
@@ -196,8 +218,17 @@ export const googleDrive: CloudProvider = {
 
   async list(): Promise<RemoteSave[]> {
     const q = encodeURIComponent("name contains 'lalista-progress' and trashed = false");
-    const res = await api(`${API}/files?spaces=appDataFolder&pageSize=100&q=${q}&fields=files(id,name,modifiedTime,appProperties)`);
-    const data = (await res.json()) as { files?: { id: string; name: string; modifiedTime: string; appProperties?: { profile?: string } }[] };
+    const res = await api(
+      `${API}/files?spaces=appDataFolder&pageSize=100&q=${q}&fields=files(id,name,modifiedTime,appProperties)`,
+    );
+    const data = (await res.json()) as {
+      files?: {
+        id: string;
+        name: string;
+        modifiedTime: string;
+        appProperties?: { profile?: string };
+      }[];
+    };
     return (data.files ?? []).map((f) => ({
       id: f.id,
       profileName: f.appProperties?.profile ?? f.name.replace(/^lalista-progress-|\.json$/g, ''),
@@ -207,7 +238,9 @@ export const googleDrive: CloudProvider = {
 
   async stat(id) {
     try {
-      const res = await api(`${API}/files/${encodeURIComponent(id)}?fields=${VERSION_FIELDS},trashed`);
+      const res = await api(
+        `${API}/files/${encodeURIComponent(id)}?fields=${VERSION_FIELDS},trashed`,
+      );
       const data = (await res.json()) as VersionMeta & { trashed?: boolean };
       return data.trashed ? null : { version: versionOf(data) };
     } catch (e) {
@@ -225,7 +258,12 @@ export const googleDrive: CloudProvider = {
 
   async create(profileName, text) {
     const { body, contentType } = multipart(
-      { name: saveFileName(profileName), parents: ['appDataFolder'], mimeType: 'application/json', appProperties: { profile: profileName } },
+      {
+        name: saveFileName(profileName),
+        parents: ['appDataFolder'],
+        mimeType: 'application/json',
+        appProperties: { profile: profileName },
+      },
       text,
     );
     const res = await api(`${UPLOAD}/files?uploadType=multipart&fields=id,${VERSION_FIELDS}`, {
@@ -238,11 +276,14 @@ export const googleDrive: CloudProvider = {
   },
 
   async update(id, text) {
-    const res = await api(`${UPLOAD}/files/${encodeURIComponent(id)}?uploadType=media&fields=${VERSION_FIELDS}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json; charset=UTF-8' },
-      body: text,
-    });
+    const res = await api(
+      `${UPLOAD}/files/${encodeURIComponent(id)}?uploadType=media&fields=${VERSION_FIELDS}`,
+      {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+        body: text,
+      },
+    );
     return { version: versionOf((await res.json()) as VersionMeta) };
   },
 };

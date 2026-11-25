@@ -16,13 +16,25 @@ interface Voice {
 /** Priority order: WordReference → Lingua Libre → TTS (first = default). */
 export function voicesFor(word: Word): Voice[] {
   const voices: Voice[] = [];
-  if (word.audio.wordreference) voices.push({ file: word.audio.wordreference, label: 'WR', title: 'WordReference recording' });
-  if (word.audio.linguaLibre) voices.push({ file: word.audio.linguaLibre, label: 'Native', title: 'Lingua Libre volunteer recording' });
+  if (word.audio.wordreference)
+    voices.push({ file: word.audio.wordreference, label: 'WR', title: 'WordReference recording' });
+  if (word.audio.linguaLibre)
+    voices.push({
+      file: word.audio.linguaLibre,
+      label: 'Native',
+      title: 'Lingua Libre volunteer recording',
+    });
   voices.push({ file: word.audio.tts, label: 'TTS', title: 'Piper text-to-speech (Castilian)' });
   return voices;
 }
 
-export function WordAudioButtons({ word, autoPlayFirst = false }: { word: Word; autoPlayFirst?: boolean }) {
+export function WordAudioButtons({
+  word,
+  autoPlayFirst = false,
+}: {
+  word: Word;
+  autoPlayFirst?: boolean;
+}) {
   const playerRef = useRef<HTMLAudioElement | null>(null);
   const voices = voicesFor(word);
 
@@ -53,7 +65,12 @@ export function WordAudioButtons({ word, autoPlayFirst = false }: { word: Word; 
               : 'flex h-8 cursor-pointer items-center gap-1 rounded-pill border border-border bg-surface-base px-2.5 text-xs font-bold text-ink-soft hover:border-vocab hover:text-vocab'
           }
         >
-          <svg className={i === 0 ? 'ml-0.5 h-5 w-5' : 'h-3 w-3'} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <svg
+            className={i === 0 ? 'ml-0.5 h-5 w-5' : 'h-3 w-3'}
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
             <path d="M8 5.14v13.72L19 12 8 5.14z"></path>
           </svg>
           {i > 0 && v.label}

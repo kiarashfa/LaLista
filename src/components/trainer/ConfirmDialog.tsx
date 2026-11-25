@@ -9,7 +9,11 @@ interface Props {
 
 export function ConfirmDialog({ title, body, confirmLabel, onConfirm, onCancel }: Props) {
   return (
-    <div className="absolute inset-0 z-20 flex items-center justify-center rounded-lg bg-surface-base/85 p-6 backdrop-blur-[2px]" role="alertdialog" aria-label={title}>
+    <div
+      className="absolute inset-0 z-20 flex items-center justify-center rounded-lg bg-surface-base/85 p-6 backdrop-blur-[2px]"
+      role="alertdialog"
+      aria-label={title}
+    >
       <div className="max-w-[380px] rounded-md border border-border bg-surface-raised p-5 text-center shadow-lg">
         <p className="m-0 font-bold text-ink">{title}</p>
         <p className="m-0 mt-2 text-sm leading-relaxed text-ink-soft">{body}</p>

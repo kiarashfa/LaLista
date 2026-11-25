@@ -6,7 +6,11 @@
  */
 import { useEffect, useState } from 'react';
 import { withBase } from '../../lib/paths';
-import { getProfile, SESSION_CHANGED_EVENT, SESSION_REPLACED_EVENT } from '../../lib/storage/session';
+import {
+  getProfile,
+  SESSION_CHANGED_EVENT,
+  SESSION_REPLACED_EVENT,
+} from '../../lib/storage/session';
 import type { ProfileInfo } from '../../types/profile';
 
 interface Props {
@@ -41,7 +45,9 @@ export default function ProfileChip({ active = false, bare = false }: Props) {
   return (
     <a
       href={withBase('/progress/')}
-      title={profile ? `${profile.name}: progress & profile` : 'Progress: load or create your profile'}
+      title={
+        profile ? `${profile.name}: progress & profile` : 'Progress: load or create your profile'
+      }
       className={`flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-pill border text-ink-soft no-underline transition-[border-color,background-color] duration-300 max-[374px]:h-8 max-[374px]:w-8 sm:h-10 sm:w-10 ${outline}`}
     >
       {profile?.avatar.kind === 'photo' ? (
@@ -51,7 +57,16 @@ export default function ProfileChip({ active = false, bare = false }: Props) {
           {profile.avatar.value}
         </span>
       ) : (
-        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg
+          className="h-5 w-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
           <circle cx="12" cy="7" r="4"></circle>
         </svg>

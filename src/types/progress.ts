@@ -75,5 +75,12 @@ export const EMPTY_LESSON_PROGRESS: GrammarLessonProgress = {
 };
 
 export function newWordProgress(now: number): VocabWordProgress {
-  return { stage: 0, lastReinforced: now, dueAt: now, misses: 0, difficult: false, excluded: false };
+  return {
+    stage: 0,
+    lastReinforced: now,
+    dueAt: now,
+    misses: 0,
+    difficult: false,
+    excluded: false,
+  };
 }

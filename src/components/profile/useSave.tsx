@@ -6,8 +6,18 @@
  * the returned `overlay` node.
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { getSyncStatus, isCloudDirty, subscribeSync, syncNow, type SyncStatus } from '../../lib/cloud/sync';
-import { saveProgressFile, supportsFileSystemAccess, type SaveOutcome } from '../../lib/storage/fileAccess';
+import {
+  getSyncStatus,
+  isCloudDirty,
+  subscribeSync,
+  syncNow,
+  type SyncStatus,
+} from '../../lib/cloud/sync';
+import {
+  saveProgressFile,
+  supportsFileSystemAccess,
+  type SaveOutcome,
+} from '../../lib/storage/fileAccess';
 import { buildSaveFile } from '../../lib/storage/saveFile';
 import { hasUnsavedChanges, loadSession, markSavedNow } from '../../lib/storage/session';
 import { saveFileName, type ProfileInfo } from '../../types/profile';
@@ -16,7 +26,8 @@ import TransferOverlay from './TransferOverlay';
 export type SaveResult = SaveOutcome | 'synced';
 
 /** A save result that actually put the user's progress somewhere safe. */
-export const persisted = (o: SaveResult) => o === 'saved-in-place' || o === 'saved-as' || o === 'downloaded' || o === 'synced';
+export const persisted = (o: SaveResult) =>
+  o === 'saved-in-place' || o === 'saved-as' || o === 'downloaded' || o === 'synced';
 
 /** Live cloud sync status (re-renders on every change). */
 export function useCloudStatus(): SyncStatus {
@@ -48,7 +59,11 @@ export function useSave(): SaveHook {
   const [fileDirty, setFileDirty] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [fsa, setFsa] = useState(false);
-  const [transfer, setTransfer] = useState<null | { mode: 'save' | 'sync'; done: boolean; message: string }>(null);
+  const [transfer, setTransfer] = useState<null | {
+    mode: 'save' | 'sync';
+    done: boolean;
+    message: string;
+  }>(null);
   const cloud = useCloudStatus();
   const linked = cloud.link !== null;
 
@@ -77,10 +92,17 @@ export function useSave(): SaveHook {
     if (!state.profile) return 'cancelled';
     busy.current = true;
     setTransfer({ mode: 'save', done: false, message: '' });
-    const outcome = await saveProgressFile(JSON.stringify(buildSaveFile(state), null, 2), saveFileName(state.profile.name));
+    const outcome = await saveProgressFile(
+      JSON.stringify(buildSaveFile(state), null, 2),
+      saveFileName(state.profile.name),
+    );
     if (outcome === 'saved-in-place' || outcome === 'saved-as' || outcome === 'downloaded') {
       markSavedNow();
-      setTransfer({ mode: 'save', done: true, message: outcome === 'downloaded' ? 'Downloaded a fresh copy ✓' : 'Saved to your file ✓' });
+      setTransfer({
+        mode: 'save',
+        done: true,
+        message: outcome === 'downloaded' ? 'Downloaded a fresh copy ✓' : 'Saved to your file ✓',
+      });
     } else {
       setTransfer(null);
       if (outcome === 'failed') flash("Couldn't save. Try again?", 4000);
@@ -103,7 +125,12 @@ export function useSave(): SaveHook {
     setTransfer(null);
     const after = getSyncStatus();
     if (after.phase === 'error' || after.phase === 'offline') {
-      flash(after.phase === 'offline' ? "Couldn't sync, you seem to be offline" : "Couldn't sync. Try again?", 4000);
+      flash(
+        after.phase === 'offline'
+          ? "Couldn't sync, you seem to be offline"
+          : "Couldn't sync. Try again?",
+        4000,
+      );
       return 'failed';
     }
     return 'cancelled';
@@ -114,7 +141,11 @@ export function useSave(): SaveHook {
   const overlay = transfer ? (
     <TransferOverlay
       mode={transfer.mode}
-      busyLabel={transfer.mode === 'sync' && cloud.providerLabel ? `Syncing with ${cloud.providerLabel}…` : undefined}
+      busyLabel={
+        transfer.mode === 'sync' && cloud.providerLabel
+          ? `Syncing with ${cloud.providerLabel}…`
+          : undefined
+      }
       done={transfer.done}
       onFinished={() => {
         const message = transfer.message;

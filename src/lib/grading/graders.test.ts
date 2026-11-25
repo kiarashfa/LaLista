@@ -37,7 +37,13 @@ describe('sentenceEquals', () => {
 
 describe('graders', () => {
   it('multiple-choice: exact option match', () => {
-    const ex = { id: 'x', type: 'multiple-choice', prompt: '', options: ['como', 'comes'], correctAnswer: 'comes' } as const;
+    const ex = {
+      id: 'x',
+      type: 'multiple-choice',
+      prompt: '',
+      options: ['como', 'comes'],
+      correctAnswer: 'comes',
+    } as const;
     expect(gradeMultipleChoice(ex, 'comes')).toBe(true);
     expect(gradeMultipleChoice(ex, 'como')).toBe(false);
   });
@@ -89,16 +95,16 @@ describe('graders', () => {
       verb: 'beber',
       givenForms: { yo: 'bebo' },
       blankForms: ['tú', 'vosotros'],
-      correctAnswers: { 'tú': 'bebes', 'vosotros': 'bebéis' },
+      correctAnswers: { tú: 'bebes', vosotros: 'bebéis' },
     } as const;
-    const accentOnly = gradeConjugationGrid(ex, { 'tú': 'bebes', 'vosotros': 'bebeis' });
+    const accentOnly = gradeConjugationGrid(ex, { tú: 'bebes', vosotros: 'bebeis' });
     expect(accentOnly.cells['tú']).toBe('correct');
     expect(accentOnly.cells['vosotros']).toBe('accent');
     expect(accentOnly.correct).toBe(true); // forgiven
     expect(accentOnly.accentMisses).toBe(1);
-    const withWrong = gradeConjugationGrid(ex, { 'tú': 'bebo', 'vosotros': 'bebéis' });
+    const withWrong = gradeConjugationGrid(ex, { tú: 'bebo', vosotros: 'bebéis' });
     expect(withWrong.correct).toBe(false);
-    expect(gradeConjugationGrid(ex, { 'tú': 'Bebes', 'vosotros': 'bebéis' }).correct).toBe(true);
+    expect(gradeConjugationGrid(ex, { tú: 'Bebes', vosotros: 'bebéis' }).correct).toBe(true);
   });
 
   it('sentence-reorder: exact sequence', () => {

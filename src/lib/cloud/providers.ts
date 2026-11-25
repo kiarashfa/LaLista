@@ -15,7 +15,8 @@ export function availableProviders(): CloudProvider[] {
   const list: CloudProvider[] = [];
   if (googleDriveConfigured) list.push(googleDrive);
   if (dropboxConfigured) list.push(dropbox);
-  if (import.meta.env.DEV && typeof localStorage !== 'undefined' && mockEnabled()) list.push(mockProvider);
+  if (import.meta.env.DEV && typeof localStorage !== 'undefined' && mockEnabled())
+    list.push(mockProvider);
   return list;
 }
 

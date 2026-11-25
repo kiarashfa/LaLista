@@ -10,7 +10,8 @@ interface Props {
 }
 
 const same = (a: Avatar, b: Avatar) =>
-  a.kind === b.kind && (a.kind === 'emoji' ? a.value === (b as typeof a).value : a.dataUrl === (b as typeof a).dataUrl);
+  a.kind === b.kind &&
+  (a.kind === 'emoji' ? a.value === (b as typeof a).value : a.dataUrl === (b as typeof a).dataUrl);
 
 export default function AvatarDialog({ current, onSave, onClose }: Props) {
   const [value, setValue] = useState<Avatar>(current);
@@ -29,7 +30,10 @@ export default function AvatarDialog({ current, onSave, onClose }: Props) {
       aria-label="Change your avatar"
       onClick={onClose}
     >
-      <div className="w-full max-w-[440px] rounded-lg border border-border bg-surface-raised p-6 shadow-lg" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="w-full max-w-[440px] rounded-lg border border-border bg-surface-raised p-6 shadow-lg"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center gap-4">
           <AvatarView avatar={value} size={56} />
           <div className="min-w-0">
@@ -41,7 +45,11 @@ export default function AvatarDialog({ current, onSave, onClose }: Props) {
           <AvatarPicker value={value} onChange={setValue} />
         </div>
         <div className="mt-6 flex justify-end gap-3">
-          <button type="button" onClick={onClose} className="cursor-pointer rounded-pill border-2 border-border px-4 py-2 text-sm font-bold text-ink hover:border-ink-faint">
+          <button
+            type="button"
+            onClick={onClose}
+            className="cursor-pointer rounded-pill border-2 border-border px-4 py-2 text-sm font-bold text-ink hover:border-ink-faint"
+          >
             Cancel
           </button>
           <button

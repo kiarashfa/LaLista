@@ -7,7 +7,15 @@
  * (the freshness axis, scheduling.ts) and can never demote a word.
  */
 
-export const STAGE_NAMES = ['New', 'Learning 1', 'Learning 2', 'Familiar', 'Practiced', 'Known', 'Mastered'] as const;
+export const STAGE_NAMES = [
+  'New',
+  'Learning 1',
+  'Learning 2',
+  'Familiar',
+  'Practiced',
+  'Known',
+  'Mastered',
+] as const;
 
 /** Stage as an index into STAGE_NAMES: 0=New … 6=Mastered. */
 export type Stage = 0 | 1 | 2 | 3 | 4 | 5 | 6;

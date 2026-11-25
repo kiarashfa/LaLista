@@ -29,11 +29,19 @@ export default function ReadGateCta({ lessonId, workbookUrl, exerciseCount, type
         </p>
       </div>
       {read === null ? (
-        <span className="h-11 w-44 animate-pulse rounded-pill bg-surface-sunken" aria-hidden="true" />
+        <span
+          className="h-11 w-44 animate-pulse rounded-pill bg-surface-sunken"
+          aria-hidden="true"
+        />
       ) : read ? (
         <span className="flex items-center gap-3">
-          <span className="rounded-pill bg-success-bg px-3 py-1 text-xs font-bold text-success">Read ✓</span>
-          <a href={workbookUrl} className="rounded-pill bg-grammar px-6 py-3 text-sm font-bold text-white no-underline hover:bg-grammar-hover">
+          <span className="rounded-pill bg-success-bg px-3 py-1 text-xs font-bold text-success">
+            Read ✓
+          </span>
+          <a
+            href={workbookUrl}
+            className="rounded-pill bg-grammar px-6 py-3 text-sm font-bold text-white no-underline hover:bg-grammar-hover"
+          >
             Start workbook →
           </a>
         </span>
@@ -49,7 +57,9 @@ export default function ReadGateCta({ lessonId, workbookUrl, exerciseCount, type
           >
             I've read this chapter ✓
           </button>
-          <span className="text-xs text-ink-faint">unlocks the workbook: one click, not a test</span>
+          <span className="text-xs text-ink-faint">
+            unlocks the workbook: one click, not a test
+          </span>
         </span>
       )}
     </div>

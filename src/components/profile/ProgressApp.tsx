@@ -6,18 +6,44 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { withBase } from '../../lib/paths';
 import { getProvider } from '../../lib/cloud/providers';
-import { completeReconnect, connectAndList, getLink, linkCurrentProfile, loadFromCloud, resumeRedirectConnect, unlink } from '../../lib/cloud/sync';
+import {
+  completeReconnect,
+  connectAndList,
+  getLink,
+  linkCurrentProfile,
+  loadFromCloud,
+  resumeRedirectConnect,
+  unlink,
+} from '../../lib/cloud/sync';
 import type { CloudProvider, ProviderId, RemoteSave } from '../../lib/cloud/types';
-import { forgetHandle, openWithPicker, readInputFile, supportsFileSystemAccess } from '../../lib/storage/fileAccess';
+import {
+  forgetHandle,
+  openWithPicker,
+  readInputFile,
+  supportsFileSystemAccess,
+} from '../../lib/storage/fileAccess';
 import { parseSaveFile, SAVE_ERROR_MESSAGES } from '../../lib/storage/saveFile';
-import { applyLoadedSaveFile, closeSession, createProfile, loadSession, SESSION_REPLACED_EVENT, setProfileAvatar } from '../../lib/storage/session';
+import {
+  applyLoadedSaveFile,
+  closeSession,
+  createProfile,
+  loadSession,
+  SESSION_REPLACED_EVENT,
+  setProfileAvatar,
+} from '../../lib/storage/session';
 import { effectiveStreak, localDateString } from '../../lib/storage/streak';
 import { scoreBand, type ScoreBand } from '../../lib/grading/thresholds';
 import { STAGE_NAMES } from '../../lib/srs/stages';
 import type { SessionState } from '../../types/progress';
 import AvatarDialog from './AvatarDialog';
 import { AvatarPicker, AvatarView } from './AvatarPicker';
-import { CloudStart, CloudStatusPanel, cloudErrorMessage, useCloudProviders, type CloudChoice } from './CloudPanel';
+import {
+  CloudStart,
+  CloudStatusPanel,
+  cloudErrorMessage,
+  useCloudProviders,
+  type CloudChoice,
+} from './CloudPanel';
 import Notepad from './Notepad';
 import TransferOverlay from './TransferOverlay';
 import { persisted, useSave } from './useSave';
@@ -64,11 +90,19 @@ export default function ProgressApp({ groups, parts }: Props) {
   const fileInput = useRef<HTMLInputElement>(null);
   /** Bumped on every file load so uncontrolled surfaces (Notepad) remount with the new contents. */
   const [fileStamp, setFileStamp] = useState(0);
-  const [loadTransfer, setLoadTransfer] = useState<null | { done: boolean; name: string; label?: string }>(null);
+  const [loadTransfer, setLoadTransfer] = useState<null | {
+    done: boolean;
+    name: string;
+    label?: string;
+  }>(null);
   const { dirty, fsa, status, cloud, save, saveToFile, refresh, overlay: saveOverlay } = useSave();
   const providers = useCloudProviders();
   /** Signed in to a cloud with no LaLista progress yet — the new profile goes there. */
-  const [pendingCloud, setPendingCloud] = useState<null | { providerId: ProviderId; account: string | null; label: string }>(null);
+  const [pendingCloud, setPendingCloud] = useState<null | {
+    providerId: ProviderId;
+    account: string | null;
+    label: string;
+  }>(null);
   const [connecting, setConnecting] = useState<ProviderId | null>(null);
   /** Landing: the cloud currently signing in, and the picker when it holds several profiles. */
   const [cloudBusy, setCloudBusy] = useState<ProviderId | null>(null);
@@ -107,10 +141,18 @@ export default function ProgressApp({ groups, parts }: Props) {
     setTimeout(() => setLoadTransfer((t) => (t ? { ...t, done: true } : t)), 350);
   };
 
-  const pickCloudSave = async (provider: CloudProvider, remote: RemoteSave, account: string | null) => {
+  const pickCloudSave = async (
+    provider: CloudProvider,
+    remote: RemoteSave,
+    account: string | null,
+  ) => {
     setLoadError(null);
     setCloudChoice(null);
-    setLoadTransfer({ done: false, name: remote.profileName, label: `Fetching from ${provider.label}…` });
+    setLoadTransfer({
+      done: false,
+      name: remote.profileName,
+      label: `Fetching from ${provider.label}…`,
+    });
     try {
       const name = await loadFromCloud(provider.id, remote, account);
       setLoadTransfer({ done: true, name });
@@ -149,7 +191,11 @@ export default function ProgressApp({ groups, parts }: Props) {
   };
 
   // Dashboard: start syncing the current profile (joins/merges a same-name save).
-  const finishLink = async (provider: CloudProvider, account: string | null, saves: RemoteSave[]) => {
+  const finishLink = async (
+    provider: CloudProvider,
+    account: string | null,
+    saves: RemoteSave[],
+  ) => {
     const how = await linkCurrentProfile(provider.id, account, saves);
     setNotice(
       how === 'merged'
@@ -199,7 +245,14 @@ export default function ProgressApp({ groups, parts }: Props) {
   }, []);
 
   const resumeOverlay =
-    resuming && !loadTransfer ? <TransferOverlay mode="load" busyLabel="Finishing sign-in…" done={false} onFinished={() => {}} /> : null;
+    resuming && !loadTransfer ? (
+      <TransferOverlay
+        mode="load"
+        busyLabel="Finishing sign-in…"
+        done={false}
+        onFinished={() => {}}
+      />
+    ) : null;
 
   const loadOverlay = loadTransfer ? (
     <TransferOverlay
@@ -250,7 +303,8 @@ export default function ProgressApp({ groups, parts }: Props) {
   if (!state) return null;
 
   const anonymousProgress =
-    !state.profile && (Object.keys(state.vocabulary).length > 0 || Object.keys(state.grammar).length > 0);
+    !state.profile &&
+    (Object.keys(state.vocabulary).length > 0 || Object.keys(state.grammar).length > 0);
 
   // ---------- No profile: the landing flow ----------
   if (!state.profile) {
@@ -258,18 +312,33 @@ export default function ProgressApp({ groups, parts }: Props) {
       <div className="mx-auto max-w-[560px]">
         {loadOverlay}
         {resumeOverlay}
-        <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={async (e) => {
-          const f = e.target.files?.[0];
-          if (f) applyText((await readInputFile(f)).text, f.name);
-          e.target.value = '';
-        }} />
-        <h1 className="display-editorial m-0 text-center text-4xl font-medium text-ink">Your progress, your file</h1>
+        <input
+          ref={fileInput}
+          type="file"
+          accept=".json,application/json"
+          hidden
+          onChange={async (e) => {
+            const f = e.target.files?.[0];
+            if (f) applyText((await readInputFile(f)).text, f.name);
+            e.target.value = '';
+          }}
+        />
+        <h1 className="display-editorial m-0 text-center text-4xl font-medium text-ink">
+          Your progress, your file
+        </h1>
         <p className="mx-auto mt-3 mb-8 max-w-[440px] text-center leading-relaxed text-ink-soft">
-          LaLista has no accounts. Your progress lives in a small file <em>you</em> keep: load it when you arrive, save
-          it when you're done.{providers.length > 0 ? ' Or let your own cloud storage keep it in sync across your devices.' : ''}
+          LaLista has no accounts. Your progress lives in a small file <em>you</em> keep: load it
+          when you arrive, save it when you're done.
+          {providers.length > 0
+            ? ' Or let your own cloud storage keep it in sync across your devices.'
+            : ''}
         </p>
 
-        {loadError && <p className="mb-4 rounded-md border border-error bg-error-bg px-4 py-3 text-sm text-error">{loadError}</p>}
+        {loadError && (
+          <p className="mb-4 rounded-md border border-error bg-error-bg px-4 py-3 text-sm text-error">
+            {loadError}
+          </p>
+        )}
         {anonymousProgress && (
           <p className="mb-4 rounded-md border border-gold bg-gold-bg px-4 py-3 text-sm text-ink-soft">
             You've been studying without a profile. Creating one now will keep that progress.
@@ -282,21 +351,39 @@ export default function ProgressApp({ groups, parts }: Props) {
             busy={cloudBusy}
             choice={cloudChoice}
             onStart={(p) => void startCloud(p)}
-            onPick={(remote) => cloudChoice && void pickCloudSave(cloudChoice.provider, remote, cloudChoice.account)}
+            onPick={(remote) =>
+              cloudChoice && void pickCloudSave(cloudChoice.provider, remote, cloudChoice.account)
+            }
             onBack={() => setCloudChoice(null)}
           />
         )}
         {!creating ? (
           <div className="grid gap-4 sm:grid-cols-2">
-            <button type="button" onClick={() => void startLoad()} className="cursor-pointer rounded-lg border-2 border-border bg-surface-raised p-6 text-left shadow-md hover:border-success">
-              <p className="m-0 text-2xl" aria-hidden="true">📂</p>
+            <button
+              type="button"
+              onClick={() => void startLoad()}
+              className="cursor-pointer rounded-lg border-2 border-border bg-surface-raised p-6 text-left shadow-md hover:border-success"
+            >
+              <p className="m-0 text-2xl" aria-hidden="true">
+                📂
+              </p>
               <p className="m-0 mt-2 font-bold text-ink">Load your file</p>
-              <p className="m-0 mt-1 text-sm text-ink-soft">Pick your lalista-progress-….json from wherever you keep it.</p>
+              <p className="m-0 mt-1 text-sm text-ink-soft">
+                Pick your lalista-progress-….json from wherever you keep it.
+              </p>
             </button>
-            <button type="button" onClick={() => setCreating(true)} className="cursor-pointer rounded-lg border-2 border-border bg-surface-raised p-6 text-left shadow-md hover:border-vocab">
-              <p className="m-0 text-2xl" aria-hidden="true">✨</p>
+            <button
+              type="button"
+              onClick={() => setCreating(true)}
+              className="cursor-pointer rounded-lg border-2 border-border bg-surface-raised p-6 text-left shadow-md hover:border-vocab"
+            >
+              <p className="m-0 text-2xl" aria-hidden="true">
+                ✨
+              </p>
               <p className="m-0 mt-2 font-bold text-ink">Start fresh</p>
-              <p className="m-0 mt-1 text-sm text-ink-soft">New profile: pick a name and a face, start learning.</p>
+              <p className="m-0 mt-1 text-sm text-ink-soft">
+                New profile: pick a name and a face, start learning.
+              </p>
             </button>
           </div>
         ) : (
@@ -313,9 +400,13 @@ export default function ProgressApp({ groups, parts }: Props) {
               if (pendingCloud) {
                 try {
                   await linkCurrentProfile(pendingCloud.providerId, pendingCloud.account, []);
-                  setNotice(`Welcome, ${name.trim()}! Your progress will sync with ${pendingCloud.label} as you study.`);
+                  setNotice(
+                    `Welcome, ${name.trim()}! Your progress will sync with ${pendingCloud.label} as you study.`,
+                  );
                 } catch (err) {
-                  setLoadError(`Profile created, but it isn't syncing yet (${cloudErrorMessage(err) ?? 'cancelled'}). Use “Sync with ${pendingCloud.label}” below.`);
+                  setLoadError(
+                    `Profile created, but it isn't syncing yet (${cloudErrorMessage(err) ?? 'cancelled'}). Use “Sync with ${pendingCloud.label}” below.`,
+                  );
                 }
               }
               reload();
@@ -324,10 +415,13 @@ export default function ProgressApp({ groups, parts }: Props) {
           >
             {pendingCloud && (
               <p className="m-0 mb-4 rounded-md bg-success-bg px-4 py-2.5 text-sm text-ink-soft">
-                ☁ No LaLista progress in your {pendingCloud.label} yet. Create your profile and it'll be kept there.
+                ☁ No LaLista progress in your {pendingCloud.label} yet. Create your profile and
+                it'll be kept there.
               </p>
             )}
-            <label className="mb-1 block text-sm font-bold text-ink" htmlFor="profile-name">Name</label>
+            <label className="mb-1 block text-sm font-bold text-ink" htmlFor="profile-name">
+              Name
+            </label>
             <input
               id="profile-name"
               value={name}
@@ -350,7 +444,11 @@ export default function ProgressApp({ groups, parts }: Props) {
               >
                 Back
               </button>
-              <button type="submit" disabled={!name.trim()} className="cursor-pointer rounded-pill bg-vocab px-6 py-2.5 text-sm font-bold text-white hover:bg-vocab-hover disabled:opacity-40">
+              <button
+                type="submit"
+                disabled={!name.trim()}
+                className="cursor-pointer rounded-pill bg-vocab px-6 py-2.5 text-sm font-bold text-white hover:bg-vocab-hover disabled:opacity-40"
+              >
                 Create profile
               </button>
             </div>
@@ -362,13 +460,17 @@ export default function ProgressApp({ groups, parts }: Props) {
 
   // ---------- Profile + dashboard ----------
   const { profile, vocabulary, grammar, testScores, streak, notepad, grammarNotepad } = state;
-  const stageCounts = Array.from({ length: 7 }, (_, s) => Object.values(vocabulary).filter((p) => p.stage === s).length);
+  const stageCounts = Array.from(
+    { length: 7 },
+    (_, s) => Object.values(vocabulary).filter((p) => p.stage === s).length,
+  );
   const started = Object.values(vocabulary).length;
   const masteredCount = stageCounts[6];
   const difficultCount = Object.values(vocabulary).filter((p) => p.difficult).length;
   const readCount = Object.values(grammar).filter((g) => g.readAt).length;
   const attempted = Object.values(grammar).filter((g) => g.best);
-  const bandCount = (band: ScoreBand) => attempted.filter((g) => scoreBand(g.best!.correct, g.best!.total) === band).length;
+  const bandCount = (band: ScoreBand) =>
+    attempted.filter((g) => scoreBand(g.best!.correct, g.best!.total) === band).length;
   const liveStreak = effectiveStreak(streak, now);
   const today = localDateString(now);
   const totalWords = groups.reduce((n, g) => n + g.count, 0);
@@ -378,7 +480,11 @@ export default function ProgressApp({ groups, parts }: Props) {
       {loadOverlay}
       {resumeOverlay}
       {saveOverlay}
-      {notice && <p className="mb-6 rounded-md border border-success bg-success-bg px-4 py-3 text-sm font-semibold text-success">{notice}</p>}
+      {notice && (
+        <p className="mb-6 rounded-md border border-success bg-success-bg px-4 py-3 text-sm font-semibold text-success">
+          {notice}
+        </p>
+      )}
 
       {editingAvatar && (
         <AvatarDialog
@@ -401,29 +507,56 @@ export default function ProgressApp({ groups, parts }: Props) {
           className="group relative shrink-0 cursor-pointer rounded-pill"
         >
           <AvatarView avatar={profile.avatar} size={64} />
-          <span className="absolute -right-0.5 -bottom-0.5 flex h-6 w-6 items-center justify-center rounded-pill border border-border bg-surface-raised text-ink-soft shadow-sm transition-colors group-hover:border-vocab group-hover:text-vocab" aria-hidden="true">
-            <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <span
+            className="absolute -right-0.5 -bottom-0.5 flex h-6 w-6 items-center justify-center rounded-pill border border-border bg-surface-raised text-ink-soft shadow-sm transition-colors group-hover:border-vocab group-hover:text-vocab"
+            aria-hidden="true"
+          >
+            <svg
+              className="h-3 w-3"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
             </svg>
           </span>
         </button>
         <div className="min-w-[9rem] flex-1">
-          <h1 className="display-friendly m-0 truncate text-3xl font-semibold text-ink">{profile.name}</h1>
+          <h1 className="display-friendly m-0 truncate text-3xl font-semibold text-ink">
+            {profile.name}
+          </h1>
           <p className="m-0 mt-0.5 flex flex-wrap gap-x-2 text-sm text-ink-faint">
-            <span className="whitespace-nowrap">since {new Date(profile.createdAt).toLocaleDateString()}</span>
+            <span className="whitespace-nowrap">
+              since {new Date(profile.createdAt).toLocaleDateString()}
+            </span>
             {liveStreak > 0 ? (
-              <span className="font-bold whitespace-nowrap text-vocab">🔥 {liveStreak}-day streak</span>
+              <span className="font-bold whitespace-nowrap text-vocab">
+                🔥 {liveStreak}-day streak
+              </span>
             ) : (
               <span className="whitespace-nowrap">no active streak</span>
             )}
-            {streak.longest > 1 && <span className="whitespace-nowrap">longest {streak.longest}</span>}
+            {streak.longest > 1 && (
+              <span className="whitespace-nowrap">longest {streak.longest}</span>
+            )}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => void save()} className="cursor-pointer rounded-pill bg-success px-5 py-2.5 text-sm font-bold text-white hover:opacity-90">
+          <button
+            type="button"
+            onClick={() => void save()}
+            className="cursor-pointer rounded-pill bg-success px-5 py-2.5 text-sm font-bold text-white hover:opacity-90"
+          >
             {status ?? (cloud.link ? 'Sync now' : dirty ? 'Save changes' : 'Save')}
           </button>
-          <button type="button" onClick={() => void loadDifferent()} className="cursor-pointer rounded-pill border-2 border-border px-4 py-2 text-sm font-bold text-ink hover:border-ink-faint">
+          <button
+            type="button"
+            onClick={() => void loadDifferent()}
+            className="cursor-pointer rounded-pill border-2 border-border px-4 py-2 text-sm font-bold text-ink hover:border-ink-faint"
+          >
             Load a different file
           </button>
           <button
@@ -436,8 +569,8 @@ export default function ProgressApp({ groups, parts }: Props) {
         </div>
         {!fsa && !cloud.link && (
           <p className="m-0 w-full rounded-md bg-surface-sunken px-4 py-2.5 text-xs leading-relaxed text-ink-soft">
-            This browser can't save in place, so each save downloads a fresh copy of your file, so keep the newest one.
-            (Chrome and Edge can save directly to the same file.)
+            This browser can't save in place, so each save downloads a fresh copy of your file, so
+            keep the newest one. (Chrome and Edge can save directly to the same file.)
           </p>
         )}
       </header>
@@ -449,17 +582,29 @@ export default function ProgressApp({ groups, parts }: Props) {
         onConnect={(p) => void connectProfile(p)}
         onStop={() => {
           unlink();
-          setNotice('This device no longer syncs. Your cloud copy is untouched, and you can reconnect any time.');
+          setNotice(
+            'This device no longer syncs. Your cloud copy is untouched, and you can reconnect any time.',
+          );
         }}
         onSaveCopy={() => void saveToFile()}
       />
 
-      <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={async (e) => {
-        const f = e.target.files?.[0];
-        if (f) applyText((await readInputFile(f)).text, f.name);
-        e.target.value = '';
-      }} />
-      {loadError && <p className="mt-4 rounded-md border border-error bg-error-bg px-4 py-3 text-sm text-error">{loadError}</p>}
+      <input
+        ref={fileInput}
+        type="file"
+        accept=".json,application/json"
+        hidden
+        onChange={async (e) => {
+          const f = e.target.files?.[0];
+          if (f) applyText((await readInputFile(f)).text, f.name);
+          e.target.value = '';
+        }}
+      />
+      {loadError && (
+        <p className="mt-4 rounded-md border border-error bg-error-bg px-4 py-3 text-sm text-error">
+          {loadError}
+        </p>
+      )}
 
       {/* ---- Stats ---- */}
       <section className="mt-6 grid gap-4 sm:grid-cols-3">
@@ -469,13 +614,21 @@ export default function ProgressApp({ groups, parts }: Props) {
             {masteredCount}
             <span className="text-base font-semibold text-ink-faint"> / {totalWords} mastered</span>
           </p>
-          <p className="m-0 mt-1 text-sm text-ink-soft">{started} started · {difficultCount} marked difficult</p>
+          <p className="m-0 mt-1 text-sm text-ink-soft">
+            {started} started · {difficultCount} marked difficult
+          </p>
           <div className="mt-3 flex flex-col gap-1">
             {STAGE_NAMES.map((label, s) =>
               stageCounts[s] > 0 ? (
                 <div key={label} className="flex items-center gap-2 text-xs">
                   <span className="w-20 shrink-0 text-ink-faint">{label}</span>
-                  <span className="h-2 rounded-pill bg-vocab" style={{ width: `${Math.max(4, (stageCounts[s] / started) * 100)}%`, opacity: 0.35 + (s / 6) * 0.65 }} />
+                  <span
+                    className="h-2 rounded-pill bg-vocab"
+                    style={{
+                      width: `${Math.max(4, (stageCounts[s] / started) * 100)}%`,
+                      opacity: 0.35 + (s / 6) * 0.65,
+                    }}
+                  />
                   <span className="font-semibold text-ink-soft">{stageCounts[s]}</span>
                 </div>
               ) : null,
@@ -486,7 +639,10 @@ export default function ProgressApp({ groups, parts }: Props) {
           <p className="m-0 text-xs font-bold tracking-widest text-grammar uppercase">Grammar</p>
           <p className="m-0 mt-2 text-3xl font-bold text-ink">
             {readCount}
-            <span className="text-base font-semibold text-ink-faint"> / {parts.reduce((n, p) => n + p.lessons.length, 0)} read</span>
+            <span className="text-base font-semibold text-ink-faint">
+              {' '}
+              / {parts.reduce((n, p) => n + p.lessons.length, 0)} read
+            </span>
           </p>
           <p className="m-0 mt-1 text-sm text-ink-soft">{attempted.length} workbooks attempted</p>
           <p className="m-0 mt-3 flex gap-3 text-sm font-semibold">
@@ -508,23 +664,38 @@ export default function ProgressApp({ groups, parts }: Props) {
       </section>
 
       {/* ---- Notepad: general / vocabulary / grammar ---- */}
-      <Notepad key={fileStamp} notepad={notepad} grammarNotepad={grammarNotepad} vocabulary={vocabulary} />
+      <Notepad
+        key={fileStamp}
+        notepad={notepad}
+        grammarNotepad={grammarNotepad}
+        vocabulary={vocabulary}
+      />
 
       {/* ---- Dashboard: vocabulary groups ---- */}
       <section className="mt-8">
-        <h2 className="mb-3 border-b border-border pb-2 text-sm font-bold tracking-wide text-ink-soft uppercase">All vocabulary groups</h2>
+        <h2 className="mb-3 border-b border-border pb-2 text-sm font-bold tracking-wide text-ink-soft uppercase">
+          All vocabulary groups
+        </h2>
         <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 lg:grid-cols-3">
           {groups.map((g) => {
             const gMastered = g.wordIds.filter((id) => vocabulary[id]?.stage === 6).length;
             return (
               <li key={g.slug}>
-                <a href={g.url} className="block rounded-md border border-border bg-surface-raised px-4 py-3 no-underline shadow-sm hover:border-vocab">
+                <a
+                  href={g.url}
+                  className="block rounded-md border border-border bg-surface-raised px-4 py-3 no-underline shadow-sm hover:border-vocab"
+                >
                   <span className="flex items-baseline justify-between gap-2">
                     <span className="truncate text-sm font-semibold text-ink">{g.title}</span>
-                    <span className="shrink-0 text-xs font-semibold text-ink-faint">{gMastered}/{g.count}</span>
+                    <span className="shrink-0 text-xs font-semibold text-ink-faint">
+                      {gMastered}/{g.count}
+                    </span>
                   </span>
                   <span className="mt-2 block h-1.5 overflow-hidden rounded-pill bg-surface-sunken">
-                    <span className="block h-full rounded-pill bg-gradient-to-r from-vocab to-gold" style={{ width: `${(gMastered / g.count) * 100}%` }} />
+                    <span
+                      className="block h-full rounded-pill bg-gradient-to-r from-vocab to-gold"
+                      style={{ width: `${(gMastered / g.count) * 100}%` }}
+                    />
                   </span>
                 </a>
               </li>
@@ -535,9 +706,12 @@ export default function ProgressApp({ groups, parts }: Props) {
 
       {/* ---- Dashboard: all 57 grammar chapters as Part cards, two signals each ---- */}
       <section className="mt-8">
-        <h2 className="mb-3 border-b border-border pb-2 text-sm font-bold tracking-wide text-ink-soft uppercase">All grammar chapters</h2>
+        <h2 className="mb-3 border-b border-border pb-2 text-sm font-bold tracking-wide text-ink-soft uppercase">
+          All grammar chapters
+        </h2>
         <p className="m-0 mb-3 text-xs text-ink-faint">
-          Bar = chapters read · square color = best workbook score (gray not attempted, red &lt;50%, yellow 50–79%, green ≥80%) · dot = read
+          Bar = chapters read · square color = best workbook score (gray not attempted, red &lt;50%,
+          yellow 50–79%, green ≥80%) · dot = read
         </p>
         <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 lg:grid-cols-3">
           {parts.map((part) => {
@@ -563,7 +737,9 @@ export default function ProgressApp({ groups, parts }: Props) {
                   <span className="mt-2.5 flex flex-wrap gap-1">
                     {part.lessons.map((l) => {
                       const p = grammar[l.id];
-                      const band: ScoreBand = p?.best ? scoreBand(p.best.correct, p.best.total) : 'none';
+                      const band: ScoreBand = p?.best
+                        ? scoreBand(p.best.correct, p.best.total)
+                        : 'none';
                       return (
                         <a
                           key={l.id}
@@ -572,7 +748,12 @@ export default function ProgressApp({ groups, parts }: Props) {
                           className={`relative flex h-6 w-7 items-center justify-center rounded-[5px] border text-[0.68rem] font-bold no-underline ${BAND_CHIP[band]}`}
                         >
                           {l.number}
-                          {p?.readAt && <span className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-pill bg-success" aria-label="read" />}
+                          {p?.readAt && (
+                            <span
+                              className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-pill bg-success"
+                              aria-label="read"
+                            />
+                          )}
                         </a>
                       );
                     })}

@@ -40,7 +40,13 @@ interface SessionStats {
   correct: number;
 }
 
-export default function GroupStudyApp({ groupTitle, words, vocabularyUrl, reviewUrl, testUrl }: Props) {
+export default function GroupStudyApp({
+  groupTitle,
+  words,
+  vocabularyUrl,
+  reviewUrl,
+  testUrl,
+}: Props) {
   const now = Date.now();
   const byId = useMemo(() => new Map(words.map((w) => [w.id, w])), [words]);
   const [progress, setProgress] = useState<Record<string, VocabWordProgress> | null>(null);
@@ -48,14 +54,25 @@ export default function GroupStudyApp({ groupTitle, words, vocabularyUrl, review
   const [ended, setEnded] = useState(false);
   const [stats, setStats] = useState<SessionStats>({ studied: 0, quizzed: 0, correct: 0 });
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(
-    () => typeof localStorage === 'undefined' || localStorage.getItem('lalista:vocabSidebar') !== 'closed',
+    () =>
+      typeof localStorage === 'undefined' ||
+      localStorage.getItem('lalista:vocabSidebar') !== 'closed',
   );
-  const [knownUndo, setKnownUndo] = useState<{ wordId: string; spanish: string; prev: VocabWordProgress } | null>(null);
+  const [knownUndo, setKnownUndo] = useState<{
+    wordId: string;
+    spanish: string;
+    prev: VocabWordProgress;
+  } | null>(null);
   const queueRef = useRef<SessionQueue | null>(null);
   const studiedIds = useRef(new Set<string>());
   const undoTimer = useRef<number | null>(null);
 
-  useEffect(() => () => { if (undoTimer.current) window.clearTimeout(undoTimer.current); }, []);
+  useEffect(
+    () => () => {
+      if (undoTimer.current) window.clearTimeout(undoTimer.current);
+    },
+    [],
+  );
 
   const showKnownUndo = (wordId: string, spanish: string, prev: VocabWordProgress) => {
     setKnownUndo({ wordId, spanish, prev });
@@ -94,7 +111,8 @@ export default function GroupStudyApp({ groupTitle, words, vocabularyUrl, review
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const refreshWord = (id: string, p: VocabWordProgress) => setProgress((cur) => ({ ...cur!, [id]: p }));
+  const refreshWord = (id: string, p: VocabWordProgress) =>
+    setProgress((cur) => ({ ...cur!, [id]: p }));
 
   const advance = () => {
     const next = queueRef.current!.next();
@@ -159,10 +177,21 @@ export default function GroupStudyApp({ groupTitle, words, vocabularyUrl, review
           isCurrent ? 'bg-vocab-soft' : 'hover:bg-surface-sunken',
         ].join(' ')}
       >
-        <span className={['truncate text-[0.88rem] font-medium', isCurrent ? 'font-bold text-vocab' : 'text-ink-faint'].join(' ')}>
+        <span
+          className={[
+            'truncate text-[0.88rem] font-medium',
+            isCurrent ? 'font-bold text-vocab' : 'text-ink-faint',
+          ].join(' ')}
+        >
           {w.spanish}
         </span>
-        <StageDots stage={p.stage as Stage} freshness={freshness(p.lastReinforced, now)} difficult={p.difficult} excluded={p.excluded} accent={isCurrent} />
+        <StageDots
+          stage={p.stage as Stage}
+          freshness={freshness(p.lastReinforced, now)}
+          difficult={p.difficult}
+          excluded={p.excluded}
+          accent={isCurrent}
+        />
       </button>
     );
   });
@@ -174,7 +203,9 @@ export default function GroupStudyApp({ groupTitle, words, vocabularyUrl, review
       <aside className="collapsible-aside hidden border-r border-border px-5 py-6 lg:block">
         <div className="mb-4">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <p className="m-0 truncate text-xs font-bold tracking-widest text-vocab uppercase">{groupTitle}</p>
+            <p className="m-0 truncate text-xs font-bold tracking-widest text-vocab uppercase">
+              {groupTitle}
+            </p>
             <button
               type="button"
               aria-label="Hide word list"
@@ -182,13 +213,25 @@ export default function GroupStudyApp({ groupTitle, words, vocabularyUrl, review
               onClick={() => toggleSidebar(false)}
               className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-ink-faint hover:bg-surface-sunken hover:text-ink"
             >
-              <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg
+                className="h-3.5 w-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
                 <path d="m15 6-6 6 6 6"></path>
               </svg>
             </button>
           </div>
           <div className="h-1.5 overflow-hidden rounded-pill bg-surface-sunken">
-            <div className="h-full bg-gradient-to-r from-vocab to-gold" style={{ width: `${(started / words.length) * 100}%` }} />
+            <div
+              className="h-full bg-gradient-to-r from-vocab to-gold"
+              style={{ width: `${(started / words.length) * 100}%` }}
+            />
           </div>
           <p className="m-0 mt-1 text-xs font-semibold text-ink-faint">
             {started} / {words.length} started · {mastered} mastered
@@ -205,7 +248,16 @@ export default function GroupStudyApp({ groupTitle, words, vocabularyUrl, review
           onClick={() => toggleSidebar(true)}
           className="absolute top-16 left-0 z-10 hidden h-14 w-6 cursor-pointer items-center justify-center rounded-r-md border border-l-0 border-border bg-surface-raised text-ink-faint shadow-sm hover:text-vocab lg:flex"
         >
-          <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg
+            className="h-3.5 w-3.5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <path d="m9 6 6 6-6 6"></path>
           </svg>
         </button>
@@ -217,34 +269,48 @@ export default function GroupStudyApp({ groupTitle, words, vocabularyUrl, review
           <summary className="cursor-pointer px-4 py-3 text-sm font-bold text-vocab select-none">
             {groupTitle} · {started}/{words.length} started
           </summary>
-          <div className="max-h-[45vh] overflow-y-auto border-t border-border px-2 py-2">{wordList}</div>
+          <div className="max-h-[45vh] overflow-y-auto border-t border-border px-2 py-2">
+            {wordList}
+          </div>
         </details>
         <div className="w-full max-w-[600px]">
           {ended || !current || !currentWord ? (
             <div className="rounded-lg border border-border bg-surface-raised px-8 py-10 text-center shadow-md">
-              <p className="m-0 text-4xl" aria-hidden="true">🎉</p>
+              <p className="m-0 text-4xl" aria-hidden="true">
+                🎉
+              </p>
               <h2 className="mt-3 mb-1 text-xl font-bold text-ink">
                 {stats.quizzed + stats.studied > 0 ? 'Session complete' : 'All caught up'}
               </h2>
               {stats.quizzed + stats.studied > 0 ? (
                 <p className="m-0 text-sm text-ink-soft">
-                  {stats.studied} new {stats.studied === 1 ? 'word' : 'words'} studied · {stats.correct}/{stats.quizzed} quiz answers correct
+                  {stats.studied} new {stats.studied === 1 ? 'word' : 'words'} studied ·{' '}
+                  {stats.correct}/{stats.quizzed} quiz answers correct
                 </p>
               ) : (
                 <p className="mx-auto m-0 max-w-[400px] text-sm leading-relaxed text-ink-soft">
-                  Nothing in this group is due right now. The date gates are doing their job. Come back tomorrow, or
-                  keep Mastered words bright in Review.
+                  Nothing in this group is due right now. The date gates are doing their job. Come
+                  back tomorrow, or keep Mastered words bright in Review.
                 </p>
               )}
               <SaveNudge />
               <div className="mt-5 flex flex-wrap justify-center gap-3">
-                <a href={vocabularyUrl} className="rounded-pill bg-vocab px-6 py-3 text-sm font-bold text-white no-underline hover:bg-vocab-hover">
+                <a
+                  href={vocabularyUrl}
+                  className="rounded-pill bg-vocab px-6 py-3 text-sm font-bold text-white no-underline hover:bg-vocab-hover"
+                >
                   Back to all groups
                 </a>
-                <a href={reviewUrl} className="rounded-pill border-2 border-border px-5 py-2.5 text-sm font-bold text-ink no-underline hover:border-success">
+                <a
+                  href={reviewUrl}
+                  className="rounded-pill border-2 border-border px-5 py-2.5 text-sm font-bold text-ink no-underline hover:border-success"
+                >
                   Review this group
                 </a>
-                <a href={testUrl} className="rounded-pill border-2 border-border px-5 py-2.5 text-sm font-bold text-ink no-underline hover:border-vocab">
+                <a
+                  href={testUrl}
+                  className="rounded-pill border-2 border-border px-5 py-2.5 text-sm font-bold text-ink no-underline hover:border-vocab"
+                >
                   Test this group
                 </a>
               </div>

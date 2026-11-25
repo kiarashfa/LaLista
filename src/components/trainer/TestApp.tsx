@@ -9,14 +9,36 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { shuffle } from '../../lib/shuffle';
-import { getAllWordProgress, getProfile, loadSession, recordTestScore, refreshReinforced } from '../../lib/storage/session';
+import {
+  getAllWordProgress,
+  getProfile,
+  loadSession,
+  recordTestScore,
+  refreshReinforced,
+} from '../../lib/storage/session';
 import type { TestScores } from '../../types/progress';
 import type { VocabWordProgress } from '../../types/progress';
 import type { Word } from '../../types/word';
 import words from '../../content/vocabulary/words.json';
 import groups from '../../content/vocabulary/groups.json';
-import { buildChoices, loadStoredModes, MODE_INFO, modesSummary, optionFieldFor, storeModes, type QuizMode } from './wordUtils';
-import { buildPool, groupOptionsFor, masteredCount, ModePicker, ScopePicker, type PoolKind, type Scope } from './setupControls';
+import {
+  buildChoices,
+  loadStoredModes,
+  MODE_INFO,
+  modesSummary,
+  optionFieldFor,
+  storeModes,
+  type QuizMode,
+} from './wordUtils';
+import {
+  buildPool,
+  groupOptionsFor,
+  masteredCount,
+  ModePicker,
+  ScopePicker,
+  type PoolKind,
+  type Scope,
+} from './setupControls';
 import { WordAudioButtons } from './WordAudioButtons';
 import { ChoiceGrid } from '../exercises/ChoiceGrid';
 import LoadingBar from '../ui/LoadingBar';
@@ -92,7 +114,10 @@ export default function TestApp({ vocabularyUrl }: { vocabularyUrl: string }) {
 
   const groupOptions = useMemo(() => groupOptionsFor(ALL_WORDS, groups, progress), [progress]);
   const masteredTotal = useMemo(() => masteredCount(ALL_WORDS, progress), [progress]);
-  const poolCount = useMemo(() => buildPool(ALL_WORDS, progress, scope, poolKind).length, [progress, scope, poolKind]);
+  const poolCount = useMemo(
+    () => buildPool(ALL_WORDS, progress, scope, poolKind).length,
+    [progress, scope, poolKind],
+  );
 
   const finish = useCallback((reason: 'time' | 'lives') => {
     if (endedRef.current) return;
@@ -116,7 +141,10 @@ export default function TestApp({ vocabularyUrl }: { vocabularyUrl: string }) {
   // every 100 ms timer tick re-render reshuffled the option labels under
   // the user's cursor.
   const options = useMemo(
-    () => (word ? buildChoices(word, groupPools.get(word.group) ?? ALL_WORDS, 3, optionFieldFor(qmode)) : []),
+    () =>
+      word
+        ? buildChoices(word, groupPools.get(word.group) ?? ALL_WORDS, 3, optionFieldFor(qmode))
+        : [],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [word?.id, index, qmode, groupPools],
   );
@@ -195,19 +223,24 @@ export default function TestApp({ vocabularyUrl }: { vocabularyUrl: string }) {
   if (phase === 'loading') return null;
 
   if (phase === 'prep') {
-    return <LoadingBar label="Shuffling the deck…" accent="vocab" onDone={() => setPhase('setup')} />;
+    return (
+      <LoadingBar label="Shuffling the deck…" accent="vocab" onDone={() => setPhase('setup')} />
+    );
   }
 
   if (phase === 'setup') {
     return (
       <div className="rounded-lg border border-border bg-surface-raised px-6 py-8 shadow-md sm:px-8">
         <h2 className="m-0 text-center text-xl font-bold text-ink">Set up your test</h2>
-        <p className="m-0 mt-1 text-center text-sm text-ink-soft">5 lives · 5 in a row wins one back · picking a clock starts the run</p>
+        <p className="m-0 mt-1 text-center text-sm text-ink-soft">
+          5 lives · 5 in a row wins one back · picking a clock starts the run
+        </p>
 
         {masteredTotal < MIN_POOL && (
           <p className="mt-4 mb-0 rounded-md border border-gold bg-gold-bg px-4 py-3 text-sm leading-relaxed text-ink-soft">
-            ⏱️ Test normally draws from words you've <b>Mastered</b> (at least {MIN_POOL}), and you're not there yet. Pick a
-            topic group below and choose <b>Every word</b> to race on it anyway, or{' '}
+            ⏱️ Test normally draws from words you've <b>Mastered</b> (at least {MIN_POOL}), and
+            you're not there yet. Pick a topic group below and choose <b>Every word</b> to race on
+            it anyway, or{' '}
             <a href={vocabularyUrl} className="font-semibold text-ink underline">
               master some in Group Study
             </a>{' '}
@@ -215,7 +248,9 @@ export default function TestApp({ vocabularyUrl }: { vocabularyUrl: string }) {
           </p>
         )}
 
-        <p className="mt-5 mb-2 text-xs font-bold tracking-widest text-ink-faint uppercase">Which words</p>
+        <p className="mt-5 mb-2 text-xs font-bold tracking-widest text-ink-faint uppercase">
+          Which words
+        </p>
         <ScopePicker
           groups={groupOptions}
           masteredTotal={masteredTotal}
@@ -225,10 +260,14 @@ export default function TestApp({ vocabularyUrl }: { vocabularyUrl: string }) {
           onPoolKind={setPoolKind}
         />
 
-        <p className="mt-5 mb-2 text-xs font-bold tracking-widest text-ink-faint uppercase">Directions: mix any</p>
+        <p className="mt-5 mb-2 text-xs font-bold tracking-widest text-ink-faint uppercase">
+          Directions: mix any
+        </p>
         <ModePicker modes={modes} onChange={pickModes} />
 
-        <p className="mt-5 mb-2 text-xs font-bold tracking-widest text-ink-faint uppercase">Your clock</p>
+        <p className="mt-5 mb-2 text-xs font-bold tracking-widest text-ink-faint uppercase">
+          Your clock
+        </p>
         <div className="grid gap-4 sm:grid-cols-2">
           <button
             type="button"
@@ -237,7 +276,9 @@ export default function TestApp({ vocabularyUrl }: { vocabularyUrl: string }) {
             className="cursor-pointer rounded-md border-2 border-border bg-surface-raised p-5 text-left hover:border-vocab hover:bg-vocab-soft disabled:cursor-default disabled:opacity-40 disabled:hover:border-border disabled:hover:bg-surface-raised"
           >
             <p className="m-0 font-bold text-ink">Per-question</p>
-            <p className="m-0 mt-1 text-sm text-ink-soft">7 seconds per word, fresh every question. Slow answers cost a life.</p>
+            <p className="m-0 mt-1 text-sm text-ink-soft">
+              7 seconds per word, fresh every question. Slow answers cost a life.
+            </p>
           </button>
           <button
             type="button"
@@ -246,7 +287,9 @@ export default function TestApp({ vocabularyUrl }: { vocabularyUrl: string }) {
             className="cursor-pointer rounded-md border-2 border-border bg-surface-raised p-5 text-left hover:border-vocab hover:bg-vocab-soft disabled:cursor-default disabled:opacity-40 disabled:hover:border-border disabled:hover:bg-surface-raised"
           >
             <p className="m-0 font-bold text-ink">Total pool</p>
-            <p className="m-0 mt-1 text-sm text-ink-soft">90 seconds for the whole run. Fast answers bank time for harder ones.</p>
+            <p className="m-0 mt-1 text-sm text-ink-soft">
+              90 seconds for the whole run. Fast answers bank time for harder ones.
+            </p>
           </button>
         </div>
         <p className="m-0 mt-3 text-center text-xs text-ink-faint">
@@ -283,11 +326,17 @@ export default function TestApp({ vocabularyUrl }: { vocabularyUrl: string }) {
         </p>
         <p className="m-0 mt-2 text-sm text-ink-soft">
           {end.newAllTime ? (
-            <span className="rounded-pill bg-gold-bg px-3 py-1 text-xs font-bold text-gold">★ New all-time best!</span>
+            <span className="rounded-pill bg-gold-bg px-3 py-1 text-xs font-bold text-gold">
+              ★ New all-time best!
+            </span>
           ) : end.newToday ? (
-            <span className="rounded-pill bg-vocab-soft px-3 py-1 text-xs font-bold text-vocab">Best today!</span>
+            <span className="rounded-pill bg-vocab-soft px-3 py-1 text-xs font-bold text-vocab">
+              Best today!
+            </span>
           ) : (
-            bests.allTime && <span className="text-ink-faint">All-time best: {bests.allTime.score}</span>
+            bests.allTime && (
+              <span className="text-ink-faint">All-time best: {bests.allTime.score}</span>
+            )
           )}
         </p>
         <SaveNudge />
@@ -306,7 +355,10 @@ export default function TestApp({ vocabularyUrl }: { vocabularyUrl: string }) {
           >
             Change setup
           </button>
-          <a href={vocabularyUrl} className="rounded-pill border-2 border-border px-5 py-2.5 text-sm font-bold text-ink no-underline hover:border-vocab">
+          <a
+            href={vocabularyUrl}
+            className="rounded-pill border-2 border-border px-5 py-2.5 text-sm font-bold text-ink no-underline hover:border-vocab"
+          >
             Done
           </a>
         </div>
@@ -325,14 +377,27 @@ export default function TestApp({ vocabularyUrl }: { vocabularyUrl: string }) {
         <p className="m-0 text-lg font-bold text-ink tabular-nums">{score}</p>
         <div className="flex gap-1" aria-label={`${lives} lives`}>
           {Array.from({ length: MAX_LIVES }, (_, i) => (
-            <svg key={i} className={`h-5 w-5 ${i < lives ? 'text-error' : 'text-border'}`} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <svg
+              key={i}
+              className={`h-5 w-5 ${i < lives ? 'text-error' : 'text-border'}`}
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+            >
               <path d="M12 21C5 14.5 2 11 2 7.7 2 5 4.2 3 6.8 3c1.9 0 3.7 1 4.6 2.6L12 6.3l.6-.7C13.5 4 15.3 3 17.2 3 19.8 3 22 5 22 7.7c0 3.3-3 6.8-10 13.3z"></path>
             </svg>
           ))}
         </div>
-        <div className="flex gap-1" aria-label={`streak ${streak} of ${REDEMPTION_STREAK}`} title="5 in a row restores a life">
+        <div
+          className="flex gap-1"
+          aria-label={`streak ${streak} of ${REDEMPTION_STREAK}`}
+          title="5 in a row restores a life"
+        >
           {Array.from({ length: REDEMPTION_STREAK }, (_, i) => (
-            <span key={i} className={`h-2 w-2 rounded-pill ${i < streak ? 'bg-success' : 'bg-border'}`} />
+            <span
+              key={i}
+              className={`h-2 w-2 rounded-pill ${i < streak ? 'bg-success' : 'bg-border'}`}
+            />
           ))}
         </div>
       </div>
@@ -346,10 +411,22 @@ export default function TestApp({ vocabularyUrl }: { vocabularyUrl: string }) {
 
       <div className="rounded-lg bg-surface-raised px-6 py-7 shadow-lg sm:px-9">
         <p className="m-0 mb-2 text-center text-xs font-bold tracking-widest text-ink-faint uppercase">
-          {qmode === 'en-es' ? 'Translate to Spanish' : qmode === 'es-en' ? 'Translate to English' : 'What do you hear?'}
+          {qmode === 'en-es'
+            ? 'Translate to Spanish'
+            : qmode === 'es-en'
+              ? 'Translate to English'
+              : 'What do you hear?'}
         </p>
-        {qmode === 'en-es' && <p className="display-friendly m-0 mb-6 text-center text-3xl font-bold text-ink">{word.english}</p>}
-        {qmode === 'es-en' && <p className="display-friendly m-0 mb-6 text-center text-3xl font-bold text-ink">{word.spanish}</p>}
+        {qmode === 'en-es' && (
+          <p className="display-friendly m-0 mb-6 text-center text-3xl font-bold text-ink">
+            {word.english}
+          </p>
+        )}
+        {qmode === 'es-en' && (
+          <p className="display-friendly m-0 mb-6 text-center text-3xl font-bold text-ink">
+            {word.spanish}
+          </p>
+        )}
         {qmode.startsWith('listen') && (
           <div key={`audio-${index}`} className="mb-6 flex justify-center">
             <WordAudioButtons word={word} autoPlayFirst />
@@ -383,7 +460,9 @@ export default function TestApp({ vocabularyUrl }: { vocabularyUrl: string }) {
           }}
         />
       </div>
-      <p className="mt-3 text-center text-xs text-ink-faint">No hints, no skips: pure recall. Stages are never touched.</p>
+      <p className="mt-3 text-center text-xs text-ink-faint">
+        No hints, no skips: pure recall. Stages are never touched.
+      </p>
     </div>
   );
 }

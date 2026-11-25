@@ -15,7 +15,9 @@
     "data:validate": "tsx scripts/validate-vocab.ts && tsx scripts/validate-grammar.ts",
     "data:all": "npm run data:convert && npm run data:credits && npm run data:validate",
     "test": "vitest run",
-    "brand": "node scripts/brand/brand.ts"
+    "brand": "node scripts/brand/brand.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.3",
@@ -35,6 +37,8 @@
   },
   "devDependencies": {
     "playwright-core": "^1.64.1",
+    "prettier": "3.9.10",
+    "prettier-plugin-astro": "1.1.2",
     "tsx": "^4.23.1",
     "vitest": "^5.1.0"
   }

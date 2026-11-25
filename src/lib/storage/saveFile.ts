@@ -31,7 +31,8 @@ export function buildSaveFile(state: SessionState, now = Date.now()): SaveFile {
 
 export type ParseResult = { ok: true; file: SaveFile } | { ok: false; error: SaveFileError };
 
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
 
 export function parseSaveFile(text: string): ParseResult {
   let data: unknown;
@@ -40,7 +41,8 @@ export function parseSaveFile(text: string): ParseResult {
   } catch {
     return { ok: false, error: 'unreadable' };
   }
-  if (!isRecord(data) || data.format !== SAVE_FILE_FORMAT) return { ok: false, error: 'not-lalista' };
+  if (!isRecord(data) || data.format !== SAVE_FILE_FORMAT)
+    return { ok: false, error: 'not-lalista' };
   if (typeof data.schemaVersion !== 'number') return { ok: false, error: 'corrupt' };
   if (data.schemaVersion > SAVE_FILE_VERSION) return { ok: false, error: 'version-newer' };
   // When SAVE_FILE_VERSION grows past 1, older versions get migrated here.
@@ -55,7 +57,12 @@ export function parseSaveFile(text: string): ParseResult {
   ) {
     return { ok: false, error: 'corrupt' };
   }
-  if (!isRecord(data.grammar) || !isRecord(data.vocabulary) || !isRecord(data.testScores) || !isRecord(data.streak)) {
+  if (
+    !isRecord(data.grammar) ||
+    !isRecord(data.vocabulary) ||
+    !isRecord(data.testScores) ||
+    !isRecord(data.streak)
+  ) {
     return { ok: false, error: 'corrupt' };
   }
   return { ok: true, file: data as unknown as SaveFile };
@@ -76,9 +83,12 @@ export function sessionFromSaveFile(file: SaveFile): SessionState {
 }
 
 export const SAVE_ERROR_MESSAGES: Record<SaveFileError, string> = {
-  unreadable: "That file isn't readable as JSON. It may be damaged, or it might not be a LaLista file at all.",
-  'not-lalista': "That's a JSON file, but not a LaLista progress file. Look for a file named like lalista-progress-‹name›.json.",
+  unreadable:
+    "That file isn't readable as JSON. It may be damaged, or it might not be a LaLista file at all.",
+  'not-lalista':
+    "That's a JSON file, but not a LaLista progress file. Look for a file named like lalista-progress-‹name›.json.",
   'version-newer':
     'This file was saved by a newer version of LaLista than this site is running. Refresh the page (or come back later) and try again, since loading it here could lose data.',
-  corrupt: 'That looks like a LaLista file, but its contents are damaged or incomplete. If you have a backup copy, try that one.',
+  corrupt:
+    'That looks like a LaLista file, but its contents are damaged or incomplete. If you have a backup copy, try that one.',
 };
