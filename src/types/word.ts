@@ -26,9 +26,9 @@ export type CefrLevel = 'A1' | 'A2' | 'B1' | 'B2';
 
 export interface WordAudio {
   /**
-   * WordReference recording (`<id>_1.mp3`). Personal use only — the files are
-   * gitignored and never published; the UI only offers this voice
-   * when the PERSONAL_AUDIO env flag is on.
+   * WordReference recording (`<id>_1.mp3`). Published as the default voice, by
+   * the owner's decision, for original non-commercial educational use, and
+   * credited to WordReference on the Credits page.
    */
   wordreference: string | null;
   /** Lingua Libre recording (`<id>_2.mp3`) — CC-BY-4.0, speakers credited in audio-credits.md. */
