@@ -7,6 +7,7 @@ import '../styles/global.css';
 import ProfileGate from '../components/profile/ProfileGate';
 import SaveButton from '../components/profile/SaveButton';
 import { withBase } from '../lib/paths';
+import ConsentBar from '../components/ConsentBar.astro';
 
 interface Props {
   title: string;
@@ -96,16 +97,6 @@ const navItems = [
           .querySelector('meta[name="theme-color"]')
           ?.setAttribute('content', theme === 'dark' ? '#17171f' : '#fafaf7');
       })();
-    </script>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-TH5G240G6K"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag('js', new Date());
-      gtag('config', 'G-TH5G240G6K');
     </script>
   </head>
   <body class="flex min-h-screen flex-col">
@@ -222,11 +213,20 @@ const navItems = [
                 {link.label}
               </a>
             ))}
+            <a
+              href={`${withBase('/about/')}#privacy`}
+              data-consent-open
+              class="text-ink-faint no-underline hover:text-ink hover:underline"
+            >
+              Cookie settings
+            </a>
           </nav>
         </div>
         <p class="m-0">© {copyrightYears} Kiarash Farajzadehahary.</p>
       </div>
     </footer>
+
+    <ConsentBar />
 
     <script>
       const toggle = document.getElementById('theme-toggle');
