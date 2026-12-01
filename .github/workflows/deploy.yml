@@ -1,8 +1,7 @@
-# Build + deploy to GitHub Pages on push to main.
-# Validation runs first: unit tests + data contract checks. The gitignored
-# personal assets (master.xlsx, *_1.mp3) are absent here by design — the
-# committed words.json is the build input, and validate-vocab knows a public
-# checkout has no _1 files.
+# Validation runs first: unit tests and data contract checks. The gitignored personal assets
+# (master.xlsx, *_1.mp3) are absent here by design: the committed words.json is the build input,
+# and validate-vocab knows a public checkout has no _1 files.
+
 name: Deploy to GitHub Pages
 
 on:
@@ -12,46 +11,72 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+
+# One deployment at a time. A running deploy finishes, so Pages is never left half-published.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  validate:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+
       - uses: actions/setup-node@v7
         with:
           node-version: 26
           cache: npm
+
       - run: npm ci
-      - run: npm test
-      - run: npm run data:validate
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Data contract
+        run: npm run data:validate
 
   build:
-    needs: validate
+    needs: verify
     runs-on: ubuntu-latest
-    env:
-      # Public app IDs for optional cloud sync (repository variables, not
-      # secrets — they ship in the page anyway). Unset = the site builds
-      # without that cloud option.
-      PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
-      PUBLIC_DROPBOX_APP_KEY: ${{ vars.DROPBOX_APP_KEY }}
     steps:
-      - name: Checkout your repository using git
-        uses: actions/checkout@v7
-      - name: Install, build, and upload your site output
-        uses: withastro/action@v6
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
         with:
           node-version: 26
+          cache: npm
+
+      - run: npm ci
+
+      # Keep the Astro cache (optimised images, content data) between runs.
+      - uses: actions/cache@v6
+        with:
+          path: node_modules/.astro
+          key: astro-${{ runner.os }}-${{ github.sha }}
+          restore-keys: astro-${{ runner.os }}-
+
+      # Public app IDs for optional cloud sync (repository variables, not secrets; they ship in the
+      # page anyway). Unset means the site builds without that cloud option.
+      - run: npm run build
+        env:
+          PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          PUBLIC_DROPBOX_APP_KEY: ${{ vars.DROPBOX_APP_KEY }}
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+          include-hidden-files: true
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
+      - id: deployment
         uses: actions/deploy-pages@v5
