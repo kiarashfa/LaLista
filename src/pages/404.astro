@@ -1,30 +1,89 @@
 ---
+/**
+ * The 404. GitHub Pages serves it for any address that matches no page. It is noindex and carries no canonical.
+ * The picture is a two-line dialogue: the learner asks where the page is, the page answers in Spanish.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { withBase } from '../lib/paths';
 ---
 
-<BaseLayout title="Page not found · LaLista">
-  <main class="mx-auto w-full max-w-[560px] flex-1 px-6 py-20 text-center">
-    <p class="display-friendly m-0 text-7xl font-semibold text-vocab" aria-hidden="true">
-      ¿?
-    </p>
-    <h1 class="mt-4 mb-2 text-2xl font-bold text-ink">Esta página no existe</h1>
-    <p class="m-0 leading-relaxed text-ink-soft">
-      This page doesn't exist. Try the vocabulary or grammar sections instead.
-    </p>
-    <p class="mt-6 flex justify-center gap-3">
-      <a
-        href={withBase('/vocabulary/')}
-        class="rounded-pill bg-vocab px-5 py-2.5 text-sm font-bold text-white no-underline hover:bg-vocab-hover"
+<BaseLayout
+  title="Not found · LaLista"
+  description="There is no page at this address. Try the vocabulary or grammar sections instead."
+  noindex
+>
+  <main class="nf mx-auto grid w-full max-w-[64rem] flex-1 items-center gap-10 px-6 py-14 md:grid-cols-[minmax(0,1fr)_26rem] md:gap-16 md:py-20">
+    <div class="nf-text">
+      <h1 class="m-0 text-5xl leading-[1.05] font-extrabold text-ink sm:text-6xl">
+        Esta página no existe
+      </h1>
+      <p class="mt-4 mb-0 max-w-[30rem] text-xl leading-relaxed text-ink-soft">
+        This page doesn't exist. Try the vocabulary or grammar sections instead.
+      </p>
+      <p class="mt-7 mb-0 flex flex-wrap gap-3">
+        <a
+          href={withBase('/vocabulary/')}
+          class="rounded-pill bg-vocab px-5 py-2.5 text-sm font-bold text-white no-underline hover:bg-vocab-hover"
+        >
+          Vocabulary
+        </a>
+        <a
+          href={withBase('/grammar/')}
+          class="rounded-pill bg-grammar px-5 py-2.5 text-sm font-bold text-white no-underline hover:bg-grammar-hover"
+        >
+          Grammar
+        </a>
+      </p>
+    </div>
+
+    <svg
+      viewBox="0 0 440 440"
+      class="nf-art mx-auto h-auto w-full max-w-[26rem]"
+      aria-hidden="true"
+    >
+      <circle cx="60" cy="130" r="26" class="fill-vocab-soft stroke-vocab" stroke-width="2" />
+      <text
+        x="60"
+        y="141"
+        text-anchor="middle"
+        font-weight="700"
+        font-size="30"
+        class="fill-vocab display-friendly"
       >
-        Vocabulary
-      </a>
-      <a
-        href={withBase('/grammar/')}
-        class="rounded-pill bg-grammar px-5 py-2.5 text-sm font-bold text-white no-underline hover:bg-grammar-hover"
+        ¿
+      </text>
+      <circle cx="402" cy="300" r="26" class="fill-grammar-soft stroke-grammar" stroke-width="2" />
+      <text
+        x="402"
+        y="311"
+        text-anchor="middle"
+        font-weight="700"
+        font-size="30"
+        class="fill-grammar display-friendly"
       >
-        Grammar
-      </a>
-    </p>
+        !
+      </text>
+      <path
+        d="M100 84h250a18 18 0 0 1 18 18v66a18 18 0 0 1-18 18H132l-34 28V102a18 18 0 0 1 2-18z"
+        class="fill-vocab"
+      />
+      <text x="132" y="126" font-weight="700" font-size="22" class="fill-white">
+        ¿Dónde está la
+      </text>
+      <text x="132" y="156" font-weight="700" font-size="22" class="fill-white">
+        página?
+      </text>
+      <path
+        d="M96 256h250a18 18 0 0 1 18 18v52a18 18 0 0 1-18 18H96a18 18 0 0 1-18-18v-52a18 18 0 0 1 18-18z"
+        class="fill-grammar"
+      />
+      <path d="M320 344l30 30-52-30z" class="fill-grammar" />
+      <text x="108" y="304" font-weight="800" font-size="30" class="fill-white">
+        No existe.
+      </text>
+      <text x="108" y="334" font-size="15" class="fill-white" opacity="0.85">
+        It does not exist.
+      </text>
+    </svg>
   </main>
 </BaseLayout>

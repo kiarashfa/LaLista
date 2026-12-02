@@ -16,9 +16,11 @@ interface Props {
   section?: 'vocabulary' | 'grammar' | 'progress' | 'about' | null;
   /** Study surfaces require a loaded profile. */
   requireProfile?: boolean;
+  /** Keep the page out of search results (the 404 page). */
+  noindex?: boolean;
 }
 
-const { title, description, section = null, requireProfile = false } = Astro.props;
+const { title, description, section = null, requireProfile = false, noindex = false } = Astro.props;
 
 const ogImage = new URL(withBase('/og-image.jpg'), Astro.site).href;
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
@@ -67,6 +69,7 @@ const navItems = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     {description && <meta name="description" content={description} />}
+    {noindex && <meta name="robots" content="noindex" />}
     <title>{title}</title>
     <meta property="og:type" content="website" />
     <meta property="og:url" content={pageUrl} />
