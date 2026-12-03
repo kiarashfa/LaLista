@@ -3,7 +3,7 @@
  * users recognise where their progress will live. Logos are trademarks of
  * their owners, shown only to identify the service.
  */
-import type { ProviderId } from '../../lib/cloud/types';
+import type { ProviderId } from '../../lib/cloud/flow';
 
 export default function ProviderLogo({
   id,
@@ -12,7 +12,7 @@ export default function ProviderLogo({
   id: ProviderId;
   className?: string;
 }) {
-  if (id === 'gdrive') {
+  if (id === 'google') {
     return (
       <svg
         className={className}

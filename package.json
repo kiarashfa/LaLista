@@ -15,6 +15,7 @@
     "data:validate": "tsx scripts/validate-vocab.ts && tsx scripts/validate-grammar.ts",
     "data:all": "npm run data:convert && npm run data:credits && npm run data:validate",
     "test": "vitest run",
+    "test:e2e": "node --test e2e/*.e2e.mjs",
     "brand": "node scripts/brand/brand.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

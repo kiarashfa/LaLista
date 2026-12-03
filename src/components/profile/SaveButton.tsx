@@ -12,7 +12,7 @@
  * Also hosts background syncing + its toasts on every page.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { startAutoSync, type SyncPhase } from '../../lib/cloud/sync';
+import { startAutoSync, type SyncPhase } from '../../lib/cloud/flow';
 import CloudToast from './CloudToast';
 import ProfileChip from './ProfileChip';
 import { useSave } from './useSave';

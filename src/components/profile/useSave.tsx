@@ -12,7 +12,7 @@ import {
   subscribeSync,
   syncNow,
   type SyncStatus,
-} from '../../lib/cloud/sync';
+} from '../../lib/cloud/flow';
 import {
   saveProgressFile,
   supportsFileSystemAccess,

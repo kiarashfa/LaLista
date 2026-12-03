@@ -8,7 +8,7 @@
 import { useEffect, useState } from 'react';
 import { getProfile } from '../../lib/storage/session';
 import { withBase } from '../../lib/paths';
-import { availableProviders } from '../../lib/cloud/providers';
+import { availableProviders } from '../../lib/cloud/flow';
 
 export default function ProfileGate() {
   const [blocked, setBlocked] = useState(false);

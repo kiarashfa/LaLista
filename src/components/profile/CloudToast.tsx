@@ -7,7 +7,7 @@
  * - a sync error → its message and a retry.
  */
 import { useEffect, useState } from 'react';
-import { acknowledgeBroughtIn, type SyncStatus } from '../../lib/cloud/sync';
+import { acknowledgeBroughtIn, type SyncStatus } from '../../lib/cloud/flow';
 
 const DISMISS_KEY = 'lalista:syncPromptDismissed';
 

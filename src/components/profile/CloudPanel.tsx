@@ -8,23 +8,17 @@
  * after a sign-in redirect), and src/lib/cloud/ does the syncing.
  */
 import { useEffect, useState } from 'react';
-import { availableProviders } from '../../lib/cloud/providers';
-import type { SyncStatus } from '../../lib/cloud/sync';
 import {
-  CloudCancelledError,
+  availableProviders,
+  cloudErrorMessage,
   type CloudProvider,
   type ProviderId,
   type RemoteSave,
-} from '../../lib/cloud/types';
+  type SyncStatus,
+} from '../../lib/cloud/flow';
 import ProviderLogo from './ProviderLogo';
 
-/** User-facing message for a failed cloud action; null for a plain cancel. */
-export function cloudErrorMessage(e: unknown): string | null {
-  if (e instanceof CloudCancelledError) return e.message === 'Cancelled' ? null : e.message;
-  if (e instanceof TypeError)
-    return "Couldn't reach the cloud. Check your connection and try again.";
-  return e instanceof Error ? e.message : 'Something went wrong. Please try again.';
-}
+export { cloudErrorMessage };
 
 export function useCloudProviders(): CloudProvider[] {
   const [providers, setProviders] = useState<CloudProvider[]>([]);

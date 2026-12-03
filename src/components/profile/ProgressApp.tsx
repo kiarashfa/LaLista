@@ -5,17 +5,19 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { withBase } from '../../lib/paths';
-import { getProvider } from '../../lib/cloud/providers';
 import {
   completeReconnect,
   connectAndList,
   getLink,
+  getProvider,
   linkCurrentProfile,
   loadFromCloud,
   resumeRedirectConnect,
   unlink,
-} from '../../lib/cloud/sync';
-import type { CloudProvider, ProviderId, RemoteSave } from '../../lib/cloud/types';
+  type CloudProvider,
+  type ProviderId,
+  type RemoteSave,
+} from '../../lib/cloud/flow';
 import {
   forgetHandle,
   openWithPicker,
@@ -229,7 +231,7 @@ export default function ProgressApp({ groups, parts }: Props) {
         const provider = result && getProvider(result.providerId);
         if (!result || !provider) return;
         if (result.intent === 'reconnect') {
-          const ok = await completeReconnect(result.account);
+          const ok = await completeReconnect(result);
           if (ok && result.returnTo) window.location.replace(result.returnTo);
         } else if (result.intent === 'link' && loadSession().profile) {
           await finishLink(provider, result.account, await provider.list());
