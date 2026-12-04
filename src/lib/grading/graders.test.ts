@@ -12,6 +12,13 @@ import {
   sentenceEquals,
 } from './graders';
 import { scoreBand } from './thresholds';
+import type {
+  ClozePassageExercise,
+  ConjugationGridExercise,
+  MatchingPairsExercise,
+  MultipleChoiceExercise,
+  SentenceReorderExercise,
+} from '../../types/exercises';
 
 describe('normalizeAnswer', () => {
   it('is lenient on case and whitespace', () => {
@@ -43,7 +50,7 @@ describe('graders', () => {
       prompt: '',
       options: ['como', 'comes'],
       correctAnswer: 'comes',
-    } as const;
+    } satisfies MultipleChoiceExercise;
     expect(gradeMultipleChoice(ex, 'comes')).toBe(true);
     expect(gradeMultipleChoice(ex, 'como')).toBe(false);
   });
@@ -96,7 +103,7 @@ describe('graders', () => {
       givenForms: { yo: 'bebo' },
       blankForms: ['tú', 'vosotros'],
       correctAnswers: { tú: 'bebes', vosotros: 'bebéis' },
-    } as const;
+    } satisfies ConjugationGridExercise;
     const accentOnly = gradeConjugationGrid(ex, { tú: 'bebes', vosotros: 'bebeis' });
     expect(accentOnly.cells['tú']).toBe('correct');
     expect(accentOnly.cells['vosotros']).toBe('accent');
@@ -114,7 +121,7 @@ describe('graders', () => {
       prompt: '',
       words: ['pan', 'Como'],
       correctOrder: ['Como', 'pan'],
-    } as const;
+    } satisfies SentenceReorderExercise;
     expect(gradeSentenceReorder(ex, ['Como', 'pan'])).toBe(true);
     expect(gradeSentenceReorder(ex, ['pan', 'Como'])).toBe(false);
     expect(gradeSentenceReorder(ex, ['Como'])).toBe(false);
@@ -129,7 +136,7 @@ describe('graders', () => {
         { left: 'comer', right: 'to eat' },
         { left: 'beber', right: 'to drink' },
       ],
-    } as const;
+    } satisfies MatchingPairsExercise;
     expect(isMatchingPair(ex, 'comer', 'to eat')).toBe(true);
     expect(isMatchingPair(ex, 'comer', 'to drink')).toBe(false);
   });
@@ -141,7 +148,7 @@ describe('graders', () => {
       prompt: '',
       passage: 'Yo {0} y él {1}.',
       blanks: ['comí', 'come'],
-    } as const;
+    } satisfies ClozePassageExercise;
     const r = gradeClozePassage(ex, ['comí', 'comes']);
     expect(r.blanks).toEqual(['correct', 'wrong']);
     expect(r.correct).toBe(false);

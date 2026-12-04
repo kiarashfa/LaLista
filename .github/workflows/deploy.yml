@@ -30,6 +30,9 @@ jobs:
 
       - run: npm ci
 
+      - name: Static checks
+        run: npm run check
+
       - name: Unit tests
         run: npm test
 

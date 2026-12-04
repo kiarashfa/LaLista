@@ -97,7 +97,7 @@ describe('save file', () => {
   });
 
   it('loads a pre-grammarNotepad save with the new slice defaulted', () => {
-    const file = buildSaveFile(demoState(), NOON) as Record<string, unknown>;
+    const file = buildSaveFile(demoState(), NOON) as unknown as Record<string, unknown>;
     delete file.grammarNotepad;
     const parsed = parseSaveFile(JSON.stringify(file));
     expect(parsed.ok).toBe(true);

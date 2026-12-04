@@ -2,8 +2,9 @@
   "name": "lalista",
   "type": "module",
   "version": "1.1.0",
+  "private": true,
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=26"
   },
   "scripts": {
     "dev": "astro dev",
@@ -17,6 +18,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test --config tests/e2e/playwright.config.ts",
     "brand": "node scripts/brand/brand.ts",
+    "check": "astro check && npm run format:check",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
@@ -37,12 +39,14 @@
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.1",
     "playwright-core": "1.65.1",
     "prettier": "3.9.10",
     "prettier-plugin-astro": "1.1.2",
     "tsx": "^4.23.1",
+    "typescript": "^6.0.3",
     "vitest": "^5.1.0"
   }
 }
