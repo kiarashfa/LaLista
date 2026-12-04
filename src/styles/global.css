@@ -18,7 +18,7 @@
   --surface-sunken: #f0eee7;
   --ink: #1a1a2e;
   --ink-soft: #4a4a5e;
-  --ink-faint: #8b8b9e;
+  --ink-faint: #717180;
   --border: #e2e0d8;
 
   /* --- Shared accent (identical in both sections — the unifying color) --- */
@@ -29,12 +29,12 @@
   --error-bg: #fbebea;
 
   /* --- Vocabulary accent (amber — full saturation here) --- */
-  --vocab-accent: #c47f25;
+  --vocab-accent: #9d661e;
   --vocab-accent-soft: #f7ede0;
   --vocab-accent-hover: #a1681e;
 
   /* --- Grammar accent (sage teal — cool counterpart, calmer/muted usage) --- */
-  --grammar-accent: #4b9c8b;
+  --grammar-accent: #3c7d6f;
   --grammar-accent-soft: #e6f1ef;
   --grammar-accent-hover: #3e8072;
 
@@ -54,7 +54,7 @@
   --surface-sunken: #12121a;
   --ink: #f0efea;
   --ink-soft: #c3c2d4;
-  --ink-faint: #7c7c8e;
+  --ink-faint: #808091;
   --border: #2e2e3d;
 
   --success: #4fa695;
@@ -352,4 +352,10 @@ body {
       overflow-x: auto;
     }
   }
+}
+
+/* Buttons filled with the bright dark-theme accents carry dark text (contrast 4.5:1). */
+[data-theme='dark'] .bg-vocab,
+[data-theme='dark'] .bg-grammar {
+  color: #333333;
 }

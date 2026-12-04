@@ -44,3 +44,5 @@ coverage/
 *.tsbuildinfo
 Thumbs.db
 Desktop.ini
+tests/e2e/.results/
+tests/e2e/.report/
