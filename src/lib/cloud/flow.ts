@@ -60,6 +60,9 @@ export interface RedirectResult {
   returnTo: string | null;
   /** The account the profile syncs with, when a reconnect must use that one. */
   expect: string | null;
+  /** The provider's id of the account that signed in, and of the one expected (emails can repeat). */
+  accountId: string | null;
+  expectId: string | null;
 }
 
 export type SyncPhase =
@@ -237,7 +240,12 @@ export async function syncNow({ interactive = false } = {}): Promise<boolean> {
   } catch (e) {
     // Dropbox's lasting access was revoked: sign in again (the page leaves and comes back).
     if (interactive && e instanceof CloudError && e.code === 'dropboxAgain') {
-      const context = { intent: 'reconnect', returnTo: location.href, expect: s.account?.email };
+      const context = {
+        intent: 'reconnect',
+        returnTo: location.href,
+        expect: s.account?.email,
+        expectId: s.account?.id,
+      };
       await connectDropbox({ link: false, context });
     }
     return false; // the status already says what went wrong
@@ -286,18 +294,27 @@ export async function resumeRedirectConnect(): Promise<
     intent: context.intent ?? 'start',
     returnTo: context.returnTo ?? null,
     expect: context.expect ?? null,
+    accountId: back.account?.id ?? null,
+    expectId: context.expectId ?? null,
   };
 }
 
 /** After a reconnect sign-in: refuses a different account than the linked one, then syncs. */
 export async function completeReconnect(
-  result: Pick<RedirectResult, 'account' | 'expect'>,
+  result: Pick<RedirectResult, 'account' | 'expect' | 'accountId' | 'expectId'>,
 ): Promise<boolean> {
-  const { account, expect } = result;
-  if (expect && account && account.toLowerCase() !== expect.toLowerCase()) {
+  const { account, expect, accountId, expectId } = result;
+  // Ids decide when both are known (two accounts can share an email); older links compare emails.
+  const other =
+    accountId && expectId
+      ? accountId !== expectId
+      : !!expect && !!account && account.toLowerCase() !== expect.toLowerCase();
+  if (other) {
     // Syncing with a different account would silently start a second copy there.
     await disconnect();
-    throw new Error(`This profile syncs with ${expect}. Please sign in with that account.`);
+    throw new Error(
+      `This profile syncs with ${expect ?? 'another account'}. Please sign in with that account.`,
+    );
   }
   const name = cloudState()?.name;
   if (!name) return false;
