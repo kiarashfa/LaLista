@@ -137,6 +137,11 @@ export function CloudStart({ providers, busy, choice, onStart, onPick, onBack }:
 
 // ---------- Dashboard ----------
 
+const WHERE = {
+  google: 'One small save file kept in your own Google Drive.',
+  dropbox: 'One small save file kept in your own Dropbox.',
+};
+
 const PHASE_TEXT: Record<SyncStatus['phase'], string> = {
   off: '',
   synced: 'Up to date',
@@ -179,6 +184,7 @@ export function CloudStatusPanel({
           {cloud.link.account && (
             <p className="m-0 truncate text-xs text-ink-faint">{cloud.link.account}</p>
           )}
+          <p className="m-0 text-xs text-ink-soft">{WHERE[cloud.link.provider]}</p>
           <p
             className={`m-0 text-xs ${attention ? 'font-semibold text-warning' : 'text-ink-soft'}`}
           >

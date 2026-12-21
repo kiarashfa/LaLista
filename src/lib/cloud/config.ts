@@ -58,8 +58,6 @@ export const cloudConfig: CloudConfig = {
   dropboxAppKey: import.meta.env.PUBLIC_DROPBOX_APP_KEY || '',
   // Must match a Redirect URI registered in the Dropbox App Console exactly.
   redirectUri: () => `${location.origin}${withBase('/progress/')}`,
-  // Progress is saved often while studying: wait a little longer, check on return after 30 s.
-  autosave: { debounceMs: 8000, maxWaitMs: 45_000, recheckMs: 30_000 },
   // session.ts stamps this number (ms) when the progress changes.
   changedAt: () => Number(localStorage.getItem(CHANGED_KEY) ?? 0) || 0,
   legacy: olderConnection,

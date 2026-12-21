@@ -146,7 +146,7 @@ export function getLink(): CloudLink | null {
     ? {
         provider: s.provider,
         account: s.account?.email ?? null,
-        lastSyncAt: Date.parse(s.syncedAt ?? '') || 0,
+        lastSyncAt: Date.parse(s.syncedAt ?? s.savedAt ?? '') || 0,
       }
     : null;
 }
